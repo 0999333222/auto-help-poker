@@ -128,11 +128,42 @@ input,select{font:inherit}
 .bet i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#e5484d 35%,#fff 36% 45%,#e5484d 46%);display:inline-block}
 .dealer{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:#fff;color:#111;font-weight:900;font-size:12px;display:grid;place-items:center;box-shadow:0 2px 4px #0008;z-index:3;transition:all .5s ease}
 .fly{position:absolute;width:26px;height:36px;border-radius:4px;background:repeating-linear-gradient(45deg,#b3262c 0 4px,#8e1b20 4px 8px);border:1px solid #fff;z-index:9;transform:translate(-50%,-50%);transition:left .4s cubic-bezier(.2,.8,.3,1),top .4s cubic-bezier(.2,.8,.3,1),opacity .2s;pointer-events:none}
-.me-area{flex:0 0 auto;padding:4px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#000a 30%)}
-.hole{display:flex;justify-content:center;gap:8px;min-height:88px;margin-bottom:6px;position:relative}
-.hole .hname{position:absolute;right:0;bottom:4px;font-size:12px;color:#4ade80;font-weight:700;max-width:30%;text-align:right}
-.hole .mystack{position:absolute;left:0;bottom:4px;font-size:12px;color:var(--mut)}
-.hole .mystack b{display:block;color:var(--gold);font-size:16px}
+.me-area{flex:0 0 auto;padding:4px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#000a 30%);overflow:visible;position:relative}
+.me-peek-row{position:relative;height:0;margin:0 auto;max-width:100%}
+.me-peek-row.has-cards{height:140px;margin:-36px auto 2px}
+.peek-wrap{position:relative;height:140px;perspective:560px;perspective-origin:50% 170%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;z-index:5}
+.peek-wrap.dragging .p3d{will-change:transform}
+.peek-shadow{position:absolute;left:22%;right:22%;bottom:22px;height:16px;background:#000;filter:blur(7px);opacity:.4;border-radius:50%;pointer-events:none;transform-origin:50% 50%;transition:opacity .3s,transform .3s}
+.peek-wrap.dragging .peek-shadow{transition:none}
+.peek-pair{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.pcard{width:80px;height:112px;position:absolute;left:50%;bottom:24px;margin-left:-40px;transform-style:preserve-3d;pointer-events:auto;cursor:pointer}
+.pcard.c0{transform:translateX(-22px) rotate(-11deg)}
+.pcard.c1{transform:translateX(22px) rotate(11deg);z-index:1}
+.p3d{width:100%;height:100%;transform-style:preserve-3d;transform-origin:50% 50%;border-radius:8px}
+.peek-face{position:absolute;inset:0;border-radius:8px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 5px 14px #0007}
+.peek-face.back{background:
+  radial-gradient(circle at 50% 50%,#8e1b20 0 1.1px,transparent 1.5px) 0 0/7px 7px,
+  repeating-linear-gradient(45deg,#b3262c 0 5px,#8e1b20 5px 10px);
+  border:2px solid #f2f2f2}
+.peek-face.front{background:#fff;color:#161616;border:2px solid #eee;transform:rotateX(180deg);font-family:Georgia,"Times New Roman",serif}
+.peek-face.front.red{color:#d32f2f}
+.peek-face.front:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.14) 0%,rgba(0,0,0,0) 38%,rgba(255,255,255,.16) 100%);opacity:0;transition:opacity .25s}
+.peek-wrap.peeking .peek-face.front:after{opacity:1}
+.pidx{position:absolute;left:5px;top:3px;display:flex;flex-direction:column;align-items:center;line-height:.95;font-weight:800}
+.pidx .r{font-size:20px}.pidx .s{font-size:17px}
+.pidx.inv{left:auto;right:5px;top:auto;bottom:3px;transform:rotate(180deg)}
+.ppip{position:absolute;inset:0;display:grid;place-items:center;font-size:50px;line-height:1}
+.peek-hint{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:11px;color:#ffffff75;text-shadow:0 1px 4px #000;pointer-events:none;opacity:0;transition:opacity .4s}
+.me-peek-row.has-cards .peek-hint.show{opacity:1}
+.peek-wrap.folded{opacity:.55}
+.peek-wrap.win .peek-face.front{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold),0 5px 14px #0007}
+.hole{position:absolute;inset:0;pointer-events:none;z-index:6}
+.me-peek-row .hole .hname{position:absolute;right:0;top:52%;transform:translateY(-50%);font-size:12px;color:#4ade80;font-weight:700;max-width:28%;text-align:right;text-shadow:0 1px 3px #000}
+.me-peek-row .hole .mystack{position:absolute;left:0;top:52%;transform:translateY(-50%);font-size:12px;color:var(--mut)}
+.me-peek-row .hole .mystack b{display:block;color:var(--gold);font-size:16px}
+@keyframes peek-land{from{transform:translateX(var(--dx)) rotate(var(--rz)) translateY(-18px) scale(.86);opacity:0}to{transform:translateX(var(--dx)) rotate(var(--rz));opacity:1}}
+.me-peek-row.deal .pcard.c0{--dx:-22px;--rz:-11deg;animation:peek-land .4s cubic-bezier(.2,.8,.2,1) both}
+.me-peek-row.deal .pcard.c1{--dx:22px;--rz:11deg;animation:peek-land .4s .08s cubic-bezier(.2,.8,.2,1) both}
 .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .actions .btn{padding:14px 6px;font-size:15px}
 .status{text-align:center;color:var(--mut);font-size:14px;padding:12px 0;min-height:48px}
@@ -232,7 +263,14 @@ input,select{font:inherit}
     <div class="center"><div class="stage" id="stage"></div><div class="board" id="board"></div><div class="pot" id="pot">Банк 0</div></div>
   </div>
   <div class="me-area">
-    <div class="hole" id="hole"></div>
+    <div class="me-peek-row" id="peekRow">
+      <div class="peek-wrap hidden" id="peekWrap" role="button" aria-label="Ваши карты. Удерживайте, чтобы подсмотреть, потяните вверх, чтобы открыть">
+        <div class="peek-shadow" id="peekShadow"></div>
+        <div class="peek-pair" id="peekPair"></div>
+        <div class="peek-hint" id="peekHint">Удерживайте, чтобы подсмотреть · потяните вверх, чтобы открыть</div>
+      </div>
+      <div class="hole" id="hole"></div>
+    </div>
     <div id="raisePanel" class="raise hidden">
       <div class="val" id="raiseVal">0</div>
       <input type="range" id="raiseRange">
@@ -435,14 +473,15 @@ function renderTable(p){
   // deal animation on a new hand
   const newHand = s.hand_no && (!p || p.hand_no !== s.hand_no) && s.stage === "preflop";
   if (newHand) dealAnim(s);
-  // my area
+  // my area (stack + hand name; hole cards are the 3D peek pair)
   const H = $("hole"); H.innerHTML = "";
   const mine = s.me != null ? s.seats[s.me] : null;
   if (mine) {
     const ms = document.createElement("div"); ms.className = "mystack"; ms.innerHTML = `Стек<b>${fmt(mine.stack)}</b>`; H.appendChild(ms);
-    if (mine.cards.length) mine.cards.forEach((c, k) => { const e = cardEl(c, "big" + (newHand ? " flip" : "") + (s.stage === "showdown" && winCards.size ? (winCards.has(c) ? " win" : "") : "") + (mine.folded ? " dim" : "")); if (newHand) e.style.animationDelay = (0.5 + k * 0.15) + "s"; H.appendChild(e); });
-    if (mine.hand || (mine.cards.length && s.board.length >= 3 && !mine.folded)) { const hn = document.createElement("div"); hn.className = "hname"; hn.textContent = mine.hand || evalName(mine.cards.concat(s.board)); H.appendChild(hn); }
+    const showName = mine.hand || (mine.cards.length && s.board.length >= 3 && !mine.folded && (peekSticky || peekT > 0.25));
+    if (showName) { const hn = document.createElement("div"); hn.className = "hname"; hn.textContent = mine.hand || evalName(mine.cards.concat(s.board)); H.appendChild(hn); }
   }
+  syncPeek(s, p, newHand, winCards);
   renderActions();
   // showdown banner
   A.querySelectorAll(".banner").forEach(e => e.remove());
@@ -564,6 +603,127 @@ function evalName(cards){
   return name;
 }
 
+
+// ---- 3D hole-card peek (hold to glance, pull up to open) ----
+let peekT = 0, peekTarget = 0, peekSticky = false, peekDrag = false, peekRaf = 0;
+let peekStartY = 0, peekStartT = 0, peekDownAt = 0, peekKey = "", peekHintTimer = 0;
+const PEEK_HOLD = 0.5, PEEK_OPEN = 0.82, PEEK_PX = 150;
+
+function peekAngle(t){
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const rest = 8, hold = 122;
+  if (t <= 0.45) {
+    const u = t / 0.45, e = u * u * (3 - 2 * u);
+    return rest + (hold - rest) * e;
+  }
+  return hold + (180 - hold) * (t - 0.45) / 0.55;
+}
+function applyPeek(t){
+  peekT = t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const wrap = $("peekWrap"); if (!wrap) return;
+  const ang = peekAngle(t);
+  const z = Math.sin(t * Math.PI) * 22;
+  const y = 4 * t;
+  const sc = 1 + 0.04 * t;
+  wrap.querySelectorAll(".p3d").forEach(el => {
+    el.style.transform = "translateY(" + y + "px) rotateX(" + ang.toFixed(2) + "deg) translateZ(" + z.toFixed(2) + "px) scale(" + sc.toFixed(3) + ")";
+  });
+  const sh = $("peekShadow");
+  if (sh) { sh.style.opacity = String(0.42 - t * 0.2); sh.style.transform = "scale(" + (1 + t * 0.45) + ",1) translateY(" + (t * 8) + "px)"; }
+  wrap.classList.toggle("peeking", t > 0.1 && t < 0.88);
+  wrap.classList.toggle("open", t > 0.88);
+  const hint = $("peekHint");
+  if (hint && t > 0.08) hint.classList.remove("show");
+}
+function peekTick(){
+  peekRaf = 0;
+  if (peekDrag) return;
+  const d = peekTarget - peekT;
+  if (Math.abs(d) > 0.002) {
+    peekT += d * 0.24;
+    applyPeek(peekT);
+    peekRaf = requestAnimationFrame(peekTick);
+  } else {
+    applyPeek(peekTarget);
+  }
+}
+function setPeekTarget(t, immediate){
+  peekTarget = t < 0 ? 0 : t > 1 ? 1 : t;
+  if (immediate) { if (peekRaf) cancelAnimationFrame(peekRaf); peekRaf = 0; applyPeek(peekTarget); return; }
+  if (!peekRaf) peekRaf = requestAnimationFrame(peekTick);
+}
+function peekFaceHTML(c){
+  const r = c[0] === "T" ? "10" : c[0], su = c[1];
+  const red = (su === "h" || su === "d") ? " red" : "";
+  return '<div class="peek-face back"></div><div class="peek-face front' + red + '"><div class="pidx"><span class="r">' + r + '</span><span class="s">' + SUIT[su] + '</span></div><div class="ppip">' + SUIT[su] + '</div><div class="pidx inv"><span class="r">' + r + '</span><span class="s">' + SUIT[su] + '</span></div></div>';
+}
+function syncPeek(s, prev, newHand, winCards){
+  const wrap = $("peekWrap"), row = $("peekRow"), pair = $("peekPair");
+  if (!wrap || !row || !pair) return;
+  const mine = s.me != null ? s.seats[s.me] : null;
+  const cards = (mine && mine.cards && mine.cards.length === 2 && mine.cards[0] !== "??") ? mine.cards : null;
+  if (!cards) {
+    wrap.classList.add("hidden"); row.classList.remove("has-cards","deal");
+    peekKey = ""; peekSticky = false; peekT = peekTarget = 0;
+    return;
+  }
+  const key = s.hand_no + ":" + cards.join(",");
+  if (key !== peekKey) {
+    peekKey = key;
+    pair.innerHTML = cards.map((c, i) => '<div class="pcard c' + i + '"><div class="p3d">' + peekFaceHTML(c) + "</div></div>").join("");
+    wrap.classList.remove("hidden");
+    row.classList.add("has-cards");
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    peekSticky = !!reduce || s.stage === "showdown";
+    peekDrag = false;
+    setPeekTarget(peekSticky ? 1 : 0, true);
+    if (newHand && !peekSticky) {
+      row.classList.remove("deal"); void row.offsetWidth; row.classList.add("deal");
+      setTimeout(() => row.classList.remove("deal"), 600);
+      const hint = $("peekHint");
+      if (hint) { hint.classList.add("show"); clearTimeout(peekHintTimer); peekHintTimer = setTimeout(() => hint.classList.remove("show"), 4200); }
+    }
+  }
+  wrap.classList.toggle("folded", !!(mine && mine.folded));
+  wrap.classList.toggle("win", !!(s.stage === "showdown" && winCards && cards.some(c => winCards.has(c))));
+  if (s.stage === "showdown" && !peekSticky) { peekSticky = true; setPeekTarget(1, false); }
+}
+function bindPeek(){
+  const wrap = $("peekWrap"); if (!wrap || wrap.dataset.bound) return;
+  wrap.dataset.bound = "1";
+  const end = ev => {
+    if (!peekDrag) return;
+    peekDrag = false;
+    wrap.classList.remove("dragging");
+    try { wrap.releasePointerCapture(ev.pointerId); } catch (e) {}
+    const dt = Date.now() - peekDownAt, moved = Math.abs((ev.clientY || peekStartY) - peekStartY);
+    if (peekSticky && dt < 260 && moved < 10) { peekSticky = false; setPeekTarget(0, false); return; }
+    if (peekT >= PEEK_OPEN) { peekSticky = true; setPeekTarget(1, false); }
+    else { peekSticky = false; setPeekTarget(0, false); }
+  };
+  wrap.addEventListener("pointerdown", ev => {
+    if (ev.button != null && ev.button !== 0) return;
+    ev.preventDefault();
+    wrap.classList.add("dragging");
+    try { wrap.setPointerCapture(ev.pointerId); } catch (e) {}
+    peekDrag = true; peekDownAt = Date.now(); peekStartY = ev.clientY; peekStartT = peekSticky ? 1 : PEEK_HOLD;
+    if (peekRaf) { cancelAnimationFrame(peekRaf); peekRaf = 0; }
+    if (!peekSticky) setPeekTarget(PEEK_HOLD, false);
+  }, {passive:false});
+  wrap.addEventListener("pointermove", ev => {
+    if (!peekDrag) return;
+    ev.preventDefault();
+    const dy = peekStartY - ev.clientY;
+    let t = peekStartT + dy / PEEK_PX;
+    if (t < 0) t = 0; if (t > 1) t = 1;
+    if (peekRaf) { cancelAnimationFrame(peekRaf); peekRaf = 0; }
+    applyPeek(t); peekTarget = t;
+  }, {passive:false});
+  wrap.addEventListener("pointerup", end);
+  wrap.addEventListener("pointercancel", end);
+}
+
+bindPeek();
 connect();
 })();
 </script>
