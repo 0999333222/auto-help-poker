@@ -362,11 +362,17 @@ function readInitData(){
   return "";
 }
 function isTelegramEnv(){
-  if (window.Telegram && window.Telegram.WebApp) return true;
+  // telegram-web-app.js always creates window.Telegram.WebApp, even in a normal browser.
   if (window.TelegramWebviewProxy) return true;
   try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.TelegramWebviewProxy) return true; } catch (e) {}
-  if (((location.hash || "") + (window.__ahTgHash || "")).indexOf("tgWebAppData") >= 0) return true;
+  if (((location.hash || "") + (window.__ahTgHash || "")).indexOf("tgWebApp") >= 0) return true;
   if (/Telegram/i.test(navigator.userAgent || "")) return true;
+  try {
+    const p = window.Telegram && window.Telegram.WebView && window.Telegram.WebView.initParams;
+    if (p && (p.tgWebAppData || p.tgWebAppPlatform || p.tgWebAppVersion)) return true;
+  } catch (e) {}
+  const plat = tg && tg.platform;
+  if (plat && plat !== "unknown") return true;
   return false;
 }
 function connect(attempt){
