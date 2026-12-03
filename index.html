@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>AUTO-HELP POKER</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@font-face{font-family:Exo2;src:url(fonts/exo2-italic-800.ttf) format("truetype");font-weight:800;font-style:italic;font-display:swap}
+:root{--bg:#0b1410;--card:#13211b;--line:#24382e;--txt:#eef5f0;--mut:#8fa89a;--gold:#f5c542;--red:#e5484d;--green:#1f8f55;--felt1:#1d6b45;--felt2:#0f3f28}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+input,select{font:inherit}
+.hidden{display:none!important}
+.screen{min-height:100%;}
+/* ---------- lobby ---------- */
+#lobby{padding:14px 14px 40px;max-width:520px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.brand img{height:34px}
+.brand b{font-family:Exo2,sans-serif;font-style:italic;font-size:22px;letter-spacing:.5px;background:linear-gradient(180deg,#fff,#f5c542);-webkit-background-clip:text;background-clip:text;color:transparent}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.box h3{margin:0 0 10px;font-size:15px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.wallet{display:flex;justify-content:space-between;align-items:center}
+.wallet .big{font-size:28px;font-weight:800;color:var(--gold)}
+.chip-ic{display:inline-block;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#f5c542 35%,#b8860b 36% 45%,#f5c542 46%);vertical-align:-3px;margin-right:6px;box-shadow:0 0 0 2px #fff3 inset}
+.stats{display:flex;gap:14px;margin-top:8px;color:var(--mut);font-size:13px}
+.btn{background:#22352b;border-radius:12px;padding:11px 14px;font-weight:600}
+.btn.pri{background:linear-gradient(180deg,#2bb673,#1b8a52);color:#fff}
+.btn.gold{background:linear-gradient(180deg,#ffd76a,#e0a91f);color:#2a1d00}
+.btn.red{background:linear-gradient(180deg,#f0605f,#c43537);color:#fff}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.seg button{background:#1b2c24;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;flex:0 0 auto}
+.seg button.on{background:#2bb673;border-color:#2bb673;color:#fff}
+.lbl{color:var(--mut);font-size:12px;margin-top:4px}
+.inp{width:100%;background:#0e1a15;border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--txt);outline:none}
+.inp:focus{border-color:#2bb673}
+.tlist .t{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tlist .t:first-child{border-top:0}
+.tlist .t .n{flex:1;min-width:0}
+.tlist .t .n b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlist .t .n span{color:var(--mut);font-size:12px}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2bb673;margin-right:5px;box-shadow:0 0 6px #2bb673}
+.rate{width:100%;border-collapse:collapse;font-size:13px}
+.rate td{padding:7px 4px;border-top:1px solid var(--line)}
+.rate tr:first-child td{border-top:0}
+.rate .me td{color:var(--gold)}
+.pos{color:#4ade80}.neg{color:#f87171}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin-top:16px}
+.empty{color:var(--mut);font-size:13px;padding:6px 0}
+/* ---------- table ---------- */
+#table{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 40%,#173326 0%,#08110c 70%)}
+.topbar{display:flex;align-items:center;gap:8px;padding:10px 12px 4px;flex:0 0 auto}
+.topbar .ttl{flex:1;min-width:0}
+.topbar .ttl b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .ttl span{font-size:12px;color:var(--mut)}
+.ib{width:38px;height:38px;border-radius:12px;background:#ffffff12;display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+.arena{position:relative;flex:1 1 auto;min-height:0;margin:0 6px}
+.felt{position:absolute;left:13%;right:13%;top:10%;bottom:9%;border-radius:999px;background:radial-gradient(ellipse at 50% 45%,var(--felt1) 0%,var(--felt2) 75%);box-shadow:0 0 0 10px #3b2414,0 0 0 13px #5a3a22,0 18px 40px #000a,inset 0 0 40px #0008}
+.felt:after{content:"";position:absolute;inset:14px;border-radius:999px;border:2px solid #ffffff14}
+.felt .logo{position:absolute;left:50%;top:69%;transform:translate(-50%,-50%);font-family:Exo2,sans-serif;font-style:italic;font-weight:800;color:#ffffff1a;font-size:20px;letter-spacing:1px;white-space:nowrap}
+.center{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:76%}
+.board{display:flex;gap:4px;min-height:58px}
+.pot{background:#0008;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px;color:var(--gold)}
+.stage{font-size:11px;color:#ffffffa0;text-transform:uppercase;letter-spacing:1px}
+.card{width:40px;height:56px;border-radius:6px;background:#fff;color:#111;position:relative;box-shadow:0 2px 6px #0007;display:flex;flex-direction:column;justify-content:space-between;padding:3px 4px;font-weight:800;flex:0 0 auto}
+.card .r{font-size:17px;line-height:1}
+.card .s{font-size:20px;line-height:1;align-self:flex-end}
+.card.red{color:#d32f2f}
+.card.back{background:repeating-linear-gradient(45deg,#b3262c 0 4px,#8e1b20 4px 8px);border:2px solid #fff}
+.card.slot{background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff22}
+.card.big{width:62px;height:88px;border-radius:9px;padding:5px 6px}
+.card.big .r{font-size:26px}.card.big .s{font-size:32px}
+.card.win{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
+.card.dim{filter:brightness(.55)}
+.flip{animation:flip .45s ease-out both}
+@keyframes flip{from{transform:rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.seat{position:absolute;transform:translate(-50%,-50%);width:92px;display:flex;flex-direction:column;align-items:center;z-index:2}
+.seat .av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;position:relative;background:#33473d;border:2px solid #0b1410}
+.seat .ring{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--gold) var(--p,0%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 27px,#000 28px);mask:radial-gradient(circle,transparent 27px,#000 28px)}
+.seat .plate{margin-top:-8px;background:#000c;border:1px solid #ffffff22;border-radius:10px;padding:2px 8px;text-align:center;min-width:84px;position:relative;z-index:1}
+.seat .plate b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:84px}
+.seat .plate span{font-size:12px;color:var(--gold);font-weight:700}
+.seat .act{font-size:11px;font-weight:700;margin-top:2px;padding:1px 7px;border-radius:8px;background:#ffffff1f;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.seat.turn .av{box-shadow:0 0 0 2px var(--gold),0 0 18px #f5c54288}
+.seat.fold{opacity:.45}
+.seat.away .av:after{content:"💤";position:absolute;right:-6px;top:-6px;font-size:15px}
+.seat.winner .av{box-shadow:0 0 0 3px #4ade80,0 0 22px #4ade80}
+.seat .mini{position:absolute;top:-24px;display:flex;gap:2px;z-index:0}
+.seat .mini.open{top:-34px;z-index:4}
+.seat .mini.open .card{width:30px;height:42px}
+.seat .mini.open .card .r{font-size:14px}.seat .mini.open .card .s{font-size:15px}
+.seat .mini .card{width:24px;height:34px;padding:1px 2px;border-radius:4px}
+.seat .mini .card .r{font-size:11px}.seat .mini .card .s{font-size:12px}
+.seat .mini .card.back{border-width:1px}
+.seat .hn{font-size:10px;line-height:1.15;color:#4ade80;font-weight:700;margin-top:1px;text-align:center;max-width:96px;text-shadow:0 1px 2px #000}
+.empty-seat{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;border:2px dashed #ffffff33;display:grid;place-items:center;color:#ffffff80;font-size:11px;text-align:center;background:#0004;z-index:2}
+.bet{position:absolute;transform:translate(-50%,-50%);font-size:12px;font-weight:800;color:#fff;display:flex;align-items:center;gap:3px;z-index:3;transition:all .35s ease;background:#0007;border-radius:999px;padding:1px 7px 1px 2px}
+.bet i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#e5484d 35%,#fff 36% 45%,#e5484d 46%);display:inline-block}
+.dealer{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:#fff;color:#111;font-weight:900;font-size:12px;display:grid;place-items:center;box-shadow:0 2px 4px #0008;z-index:3;transition:all .5s ease}
+.fly{position:absolute;width:26px;height:36px;border-radius:4px;background:repeating-linear-gradient(45deg,#b3262c 0 4px,#8e1b20 4px 8px);border:1px solid #fff;z-index:9;transform:translate(-50%,-50%);transition:left .4s cubic-bezier(.2,.8,.3,1),top .4s cubic-bezier(.2,.8,.3,1),opacity .2s;pointer-events:none}
+.me-area{flex:0 0 auto;padding:4px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#000a 30%)}
+.hole{display:flex;justify-content:center;gap:8px;min-height:88px;margin-bottom:6px;position:relative}
+.hole .hname{position:absolute;right:0;bottom:4px;font-size:12px;color:#4ade80;font-weight:700;max-width:30%;text-align:right}
+.hole .mystack{position:absolute;left:0;bottom:4px;font-size:12px;color:var(--mut)}
+.hole .mystack b{display:block;color:var(--gold);font-size:16px}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.actions .btn{padding:14px 6px;font-size:15px}
+.status{text-align:center;color:var(--mut);font-size:14px;padding:12px 0;min-height:48px}
+.raise{background:#0e1a15;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.raise .val{font-size:22px;font-weight:800;color:var(--gold);text-align:center}
+.raise input[type=range]{width:100%;accent-color:#2bb673;margin:8px 0}
+.raise .seg{justify-content:space-between;margin:0 0 8px}
+.raise .seg button{flex:1}
+.banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);background:#000d;border:1px solid var(--gold);color:#fff;border-radius:14px;padding:8px 14px;font-size:14px;text-align:center;z-index:10;max-width:86%;animation:pop .3s ease-out}
+.banner b{color:var(--gold)}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.7);opacity:0}}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#000e;border:1px solid #ffffff2a;border-radius:12px;padding:9px 14px;z-index:50;font-size:14px;max-width:92%;text-align:center;animation:pop2 .25s ease-out}
+.toast.err{border-color:var(--red)}
+@keyframes pop2{from{opacity:0;transform:translate(-50%,-8px)}}
+.menu{position:absolute;right:12px;top:54px;background:#13211b;border:1px solid var(--line);border-radius:14px;padding:6px;z-index:20;display:flex;flex-direction:column;min-width:190px;box-shadow:0 10px 30px #000a}
+.menu button{background:none;text-align:left;padding:10px 12px;border-radius:10px}
+.menu button:active{background:#ffffff12}
+.center-msg{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;padding:30px;text-align:center;gap:14px}
+.center-msg .ic{font-size:56px}
+.spin{width:36px;height:36px;border-radius:50%;border:3px solid #ffffff22;border-top-color:var(--gold);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.conn{position:fixed;left:0;right:0;top:0;background:#b45309;color:#fff;text-align:center;font-size:12px;padding:3px;z-index:60}
+.codebox{font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all;background:#0e1a15;border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0}
+.plist .p{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.plist .p:first-child{border-top:0}
+</style>
+</head>
+<body>
+<div id="conn" class="conn hidden">Переподключение…</div>
+
+<div id="loading" class="screen center-msg"><div class="spin"></div><div>Подключаемся к столу…</div></div>
+<div id="denied" class="screen center-msg hidden"><div class="ic">🃏</div><div id="deniedText"></div></div>
+
+<div id="lobby" class="screen hidden">
+  <div class="brand"><img src="logo.png" alt=""><b>POKER</b></div>
+  <div class="box">
+    <div class="wallet">
+      <div><div class="lbl">На счёте</div><div class="big"><span class="chip-ic"></span><span id="wallet">0</span></div></div>
+      <button id="rebuyBtn" class="btn gold sm hidden">Ребай +10 000</button>
+    </div>
+    <div class="stats"><span>Раздач: <b id="stHands">0</b></span><span>Побед: <b id="stWins">0</b></span><span>Лучший банк: <b id="stBest">0</b></span></div>
+  </div>
+  <div id="backToTable" class="box hidden">
+    <div class="row"><div>Вы сидите за столом <b id="myTableName"></b></div><button class="btn pri sm" id="backBtn" style="flex:0 0 auto">Вернуться</button></div>
+  </div>
+  <div class="box">
+    <h3>Столы</h3>
+    <div id="tables" class="tlist"></div>
+    <div class="row" style="margin-top:10px">
+      <input id="codeInp" class="inp" placeholder="Код стола, напр. K7QMX" maxlength="8" autocomplete="off" style="text-transform:uppercase">
+      <button id="codeBtn" class="btn" style="flex:0 0 auto">Войти</button>
+    </div>
+  </div>
+  <div class="box">
+    <h3>Новый стол</h3>
+    <input id="tName" class="inp" placeholder="Название (необязательно)" maxlength="24">
+    <div class="lbl">Блайнды</div><div class="seg" id="segBlinds"></div>
+    <div class="lbl">Мест за столом</div><div class="seg" id="segMax"></div>
+    <div class="lbl">Время на ход</div><div class="seg" id="segTurn"></div>
+    <button id="createBtn" class="btn pri" style="width:100%">Создать стол и сесть</button>
+  </div>
+  <div class="box">
+    <h3>Рейтинг фишек</h3>
+    <table class="rate" id="rating"></table>
+  </div>
+  <div class="box hidden" id="adminBox">
+    <h3>Игроки (админ)</h3>
+    <div class="row"><input id="addInp" class="inp" placeholder="@ник или id"><button class="btn sm" id="addBtn" style="flex:0 0 auto">Добавить</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="invBtn">Пригласительная ссылка</button></div>
+    <div id="invOut" class="hidden"><div class="codebox" id="invLink"></div><button class="btn sm" id="invShare">Переслать в Telegram</button></div>
+    <div class="plist" id="plist" style="margin-top:8px"></div>
+  </div>
+  <div class="foot">Игра только на игровые фишки. Никаких реальных денег.<br>AUTO-HELP · для своих</div>
+</div>
+
+<div id="table" class="hidden">
+  <div class="topbar">
+    <button class="ib" id="tBack">‹</button>
+    <div class="ttl"><b id="tTitle"></b><span id="tSub"></span></div>
+    <button class="ib" id="tShare">↗</button>
+    <button class="ib" id="tMenuBtn">⋯</button>
+  </div>
+  <div id="tMenu" class="menu hidden">
+    <button data-m="sitout">⏸ Пропускать раздачи</button>
+    <button data-m="sitback">▶️ Вернуться в игру</button>
+    <button data-m="rebuy">💰 Ребай</button>
+    <button data-m="leave">🚪 Встать из-за стола</button>
+    <button data-m="close" class="hidden">✖️ Закрыть стол</button>
+  </div>
+  <div class="arena" id="arena">
+    <div class="felt"><div class="logo">AUTO-HELP</div></div>
+    <div class="center"><div class="stage" id="stage"></div><div class="board" id="board"></div><div class="pot" id="pot">Банк 0</div></div>
+  </div>
+  <div class="me-area">
+    <div class="hole" id="hole"></div>
+    <div id="raisePanel" class="raise hidden">
+      <div class="val" id="raiseVal">0</div>
+      <input type="range" id="raiseRange">
+      <div class="seg"><button data-r="min">Мин</button><button data-r="half">½ банка</button><button data-r="pot">Банк</button><button data-r="max">Олл-ин</button></div>
+      <div class="row"><button class="btn" id="raiseCancel">Отмена</button><button class="btn gold" id="raiseOk">Рейз</button></div>
+    </div>
+    <div id="actions" class="actions hidden">
+      <button class="btn red" id="aFold">Фолд</button>
+      <button class="btn pri" id="aCall">Чек</button>
+      <button class="btn gold" id="aRaise">Рейз</button>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp;
+const qs = new URLSearchParams(location.search);
+const API = (qs.get("api") || "https://173-242-48-163.sslip.io").replace(/\/+$/,"");
+const WS_URL = API.replace(/^http/, "ws") + "/poker/ws";
+const START_TABLE = (qs.get("table") || "").toUpperCase();
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => (Math.round(n||0)).toLocaleString("ru-RU").replace(/\u00a0/g," ");
+const SUIT = {s:"♠",h:"♥",d:"♦",c:"♣"};
+const STAGE_RU = {waiting:"Ожидание игроков",preflop:"Префлоп",flop:"Флоп",turn:"Тёрн",river:"Ривер",showdown:"Вскрытие"};
+const AV_COL = ["#2b7de9","#e2574c","#9b51e0","#f2994a","#27ae60","#eb5757","#2d9cdb","#bb6bd9"];
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor("#0b1410"); tg.setBackgroundColor && tg.setBackgroundColor("#0b1410"); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch(e){} }
+let ws = null, authed = false, retry = 0, me = null, lobby = null, st = null, prev = null, view = "loading";
+let localDeadline = 0, raiseOpen = false, wantTable = START_TABLE;
+let form = {blinds:1, max:6, turn:30};
+
+function show(name){ view = name; for (const id of ["loading","denied","lobby","table"]) $(id).classList.toggle("hidden", id !== name); }
+function toast(text, err){ const d=document.createElement("div"); d.className="toast"+(err?" err":""); d.textContent=text; document.body.appendChild(d); setTimeout(()=>d.remove(), 2600); }
+function haptic(kind){ try{ tg && tg.HapticFeedback && (kind==="turn" ? tg.HapticFeedback.notificationOccurred("warning") : tg.HapticFeedback.impactOccurred("light")); }catch(e){} }
+function send(o){ if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+
+function connect(){
+  const init = tg ? tg.initData : "";
+  if (!init) { $("deniedText").textContent = "Откройте покер из бота @Auto_Help_app в Telegram (кнопка «🃏 Покер»)."; show("denied"); return; }
+  ws = new WebSocket(WS_URL);
+  ws.onopen = () => { retry = 0; send({t:"auth", init, table: wantTable}); };
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(_) { return; } onMsg(m); };
+  ws.onclose = () => { authed = false; if (view === "denied") return; $("conn").classList.remove("hidden"); retry++; setTimeout(connect, Math.min(8000, 800 * retry)); };
+}
+
+function onMsg(m){
+  switch (m.t) {
+    case "hello": authed = true; me = m; $("conn").classList.add("hidden"); break;
+    case "denied": $("deniedText").textContent = m.text; show("denied"); try{ws.close();}catch(e){} break;
+    case "lobby": lobby = m; if (view !== "table" || !st) renderLobby(); else lobbyCache(); break;
+    case "state": onState(m.table); break;
+    case "toast": toast(m.text); break;
+    case "error": toast(m.text, true); break;
+    case "invite": $("invOut").classList.remove("hidden"); $("invLink").textContent = m.link; $("invShare").dataset.link = m.link; break;
+    case "admin": renderAdmin(m); break;
+  }
+}
+function lobbyCache(){}
+
+// ---------------- lobby ----------------
+function renderLobby(){
+  const L = lobby; if (!L) return;
+  show("lobby"); st = null; prev = null;
+  $("wallet").textContent = fmt(L.wallet);
+  $("stHands").textContent = fmt(L.hands); $("stWins").textContent = fmt(L.wins); $("stBest").textContent = fmt(L.best);
+  $("rebuyBtn").classList.toggle("hidden", L.wallet >= L.start_chips || !!L.my_table);
+  $("rebuyBtn").textContent = "Ребай +" + fmt(L.start_chips);
+  $("backToTable").classList.toggle("hidden", !L.my_table);
+  const myT = L.tables.find(t => t.code === L.my_table);
+  $("myTableName").textContent = myT ? "«" + myT.name + "»" : (L.my_table || "");
+  const tl = $("tables");
+  tl.innerHTML = L.tables.length ? "" : '<div class="empty">Пока нет столов — создайте первый ниже.</div>';
+  for (const t of L.tables) {
+    const d = document.createElement("div"); d.className = "t";
+    const full = t.players.length >= t.max;
+    d.innerHTML = `<div class="n"><b>${t.playing?'<span class="live"></span>':''}${esc(t.name)}</b><span>${fmt(t.sb)}/${fmt(t.bb)} · ${t.players.length}/${t.max} · код ${esc(t.code)}${t.players.length? " · "+esc(t.players.join(", ")):""}</span></div>`;
+    const b = document.createElement("button"); b.className = "btn sm " + (full ? "" : "pri");
+    b.textContent = L.my_table === t.code ? "Открыть" : (full ? "Смотреть" : "Сесть");
+    b.onclick = () => { if (L.my_table === t.code || full || L.my_table) send({t:"open", code:t.code}); else send({t:"sit", code:t.code}); };
+    d.appendChild(b);
+    if (t.mine && !t.players.length) { const x=document.createElement("button"); x.className="btn sm"; x.textContent="✖"; x.onclick=()=>send({t:"close",code:t.code}); d.appendChild(x); }
+    tl.appendChild(d);
+  }
+  segs();
+  const r = $("rating");
+  r.innerHTML = L.rating.length ? "" : '<tr><td class="empty">Пока никто не играл</td></tr>';
+  L.rating.forEach((p, i) => {
+    const tr = document.createElement("tr"); if (p.me) tr.className = "me";
+    tr.innerHTML = `<td>${i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1}</td><td>${esc(p.name)}</td><td style="text-align:right">${fmt(p.total)}</td><td style="text-align:right" class="${p.profit>=0?"pos":"neg"}">${p.profit>=0?"+":""}${fmt(p.profit)}</td><td style="text-align:right;color:var(--mut)">${p.hands} разд.</td>`;
+    r.appendChild(tr);
+  });
+  $("adminBox").classList.toggle("hidden", !L.is_admin);
+}
+function segs(){
+  const L = lobby;
+  const mk = (el, items, key) => { el.innerHTML = ""; items.forEach(([v, label]) => { const b = document.createElement("button"); b.textContent = label; b.className = form[key] === v ? "on" : ""; b.onclick = () => { form[key] = v; segs(); }; el.appendChild(b); }); };
+  mk($("segBlinds"), L.blinds.map((b, i) => [i, fmt(b[0]) + "/" + fmt(b[1])]), "blinds");
+  mk($("segMax"), [2,3,4,5,6].map(n => [n, String(n)]), "max");
+  mk($("segTurn"), L.turns.map(n => [n, n + " с"]), "turn");
+}
+function renderAdmin(m){
+  const pl = $("plist"); pl.innerHTML = "";
+  m.players.forEach(p => { const d = document.createElement("div"); d.className = "p";
+    d.innerHTML = `<span>${esc(p.name || p.id)}${p.username ? " @" + esc(p.username) : ""}${p.is_admin ? " 👑" : ""}<br><small style="color:var(--mut)">${fmt(p.wallet)} фишек</small></span>`;
+    if (!p.is_admin) { const b = document.createElement("button"); b.className = "btn sm"; b.textContent = "Убрать"; b.onclick = () => { if (confirm("Закрыть доступ?")) send({t:"admin", op:"del", ref:String(p.id)}); }; d.appendChild(b); }
+    pl.appendChild(d); });
+  m.pending.forEach(u => { const d = document.createElement("div"); d.className = "p"; d.innerHTML = `<span>@${esc(u)} <small style="color:var(--mut)">ждёт /start</small></span>`;
+    const b = document.createElement("button"); b.className = "btn sm"; b.textContent = "Убрать"; b.onclick = () => send({t:"admin", op:"del", ref:u}); d.appendChild(b); pl.appendChild(d); });
+}
+$("rebuyBtn").onclick = () => send({t:"rebuy"});
+$("backBtn").onclick = () => send({t:"open", code: lobby.my_table});
+$("codeBtn").onclick = () => { const c = $("codeInp").value.trim().toUpperCase(); if (c) send({t:"open", code:c}); };
+$("createBtn").onclick = () => send({t:"create", name:$("tName").value.trim(), blinds:form.blinds, max:form.max, turn:form.turn});
+$("addBtn").onclick = () => { const v = $("addInp").value.trim(); if (v) { send({t:"admin", op:"add", ref:v}); $("addInp").value=""; } };
+$("invBtn").onclick = () => send({t:"admin", op:"invite", uses:1});
+$("invShare").onclick = e => { const l = e.target.dataset.link; const u = "https://t.me/share/url?url=" + encodeURIComponent(l) + "&text=" + encodeURIComponent("Приглашаю в покер AUTO-HELP 🃏 (игра на фишки)"); if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u); };
+setInterval(() => { if (authed && view === "lobby") send({t:"lobby"}); }, 5000);
+let adminLoaded = false;
+setInterval(() => { if (authed && view === "lobby" && lobby && lobby.is_admin && !adminLoaded) { adminLoaded = true; send({t:"admin", op:"list"}); } }, 700);
+
+// ---------------- table ----------------
+const LAYOUT = {
+  2: [[50,88],[50,14]],
+  3: [[50,88],[14,30],[86,30]],
+  4: [[50,88],[12,50],[50,14],[88,50]],
+  5: [[50,88],[11,62],[22,17],[78,17],[89,62]],
+  6: [[50,88],[11,66],[11,31],[50,14],[89,31],[89,66]],
+};
+function rel(seat, s){ const meSeat = s.me == null ? 0 : s.me; return (seat - meSeat + s.max) % s.max; }
+function posOf(seat, s){ return LAYOUT[s.max][rel(seat, s)]; }
+function cardEl(c, cls){
+  const d = document.createElement("div");
+  if (!c || c === "??") { d.className = "card back " + (cls||""); return d; }
+  const r = c[0] === "T" ? "10" : c[0], su = c[1];
+  d.className = "card " + ((su === "h" || su === "d") ? "red " : "") + (cls||"");
+  d.innerHTML = `<span class="r">${r}</span><span class="s">${SUIT[su]}</span>`;
+  return d;
+}
+function onState(s){
+  const first = view !== "table" || !st || st.code !== s.code;
+  prev = first ? null : st; st = s;
+  if (first) { show("table"); raiseOpen = false; }
+  const t = Date.now();
+  localDeadline = s.time_left != null ? t + s.time_left * 1000 : 0;
+  renderTable(prev);
+  if (s.can && !(prev && prev.can)) haptic("turn");
+}
+function renderTable(p){
+  const s = st, A = $("arena");
+  $("tTitle").textContent = s.name;
+  $("tSub").textContent = `${fmt(s.sb)}/${fmt(s.bb)} · код ${s.code}` + (s.hand_no ? ` · раздача №${s.hand_no}` : "");
+  $("stage").textContent = STAGE_RU[s.stage] || "";
+  $("pot").textContent = "Банк " + fmt(s.pot);
+  $("pot").style.visibility = s.pot ? "visible" : "hidden";
+  const winSeats = new Set((s.results||[]).map(r => r.seat));
+  const winCards = new Set([].concat(...(s.results||[]).map(r => r.cards || [])));
+  // board
+  const B = $("board"); B.innerHTML = "";
+  const prevBoard = p && p.hand_no === s.hand_no ? p.board.length : 0;
+  for (let i = 0; i < 5; i++) {
+    const c = s.board[i];
+    if (!c) { B.appendChild(Object.assign(document.createElement("div"), {className:"card slot"})); continue; }
+    const el = cardEl(c, (i >= prevBoard ? "flip" : "") + (s.stage === "showdown" && winCards.size ? (winCards.has(c) ? " win" : " dim") : ""));
+    if (i >= prevBoard) el.style.animationDelay = ((i - prevBoard) * 0.12) + "s";
+    B.appendChild(el);
+  }
+  // seats
+  A.querySelectorAll(".seat,.empty-seat,.bet,.dealer").forEach(e => e.remove());
+  s.seats.forEach((x, i) => {
+    const [px, py] = posOf(i, s);
+    if (!x) {
+      if (s.me == null) { const e = document.createElement("div"); e.className = "empty-seat"; e.style.left = px + "%"; e.style.top = py + "%"; e.textContent = "Сесть"; e.onclick = () => send({t:"sit", code:s.code, seat:i}); A.appendChild(e); }
+      return;
+    }
+    const el = document.createElement("div");
+    el.className = "seat" + (s.to_act === i ? " turn" : "") + (x.folded ? " fold" : "") + ((x.sitting_out || !x.connected) ? " away" : "") + (s.stage === "showdown" && winSeats.has(i) ? " winner" : "");
+    el.style.left = px + "%"; el.style.top = py + "%";
+    const col = AV_COL[Math.abs(x.uid) % AV_COL.length];
+    const initials = esc((x.name || "?").replace(/^@/, "").slice(0, 1).toUpperCase());
+    let mini = "";
+    if (i !== s.me && x.cards && x.cards.length) mini = '<div class="mini' + (x.cards[0] !== '??' ? ' open' : '') + '"></div>';
+    el.innerHTML = `${mini}<div class="av" style="background:${col}">${initials}${s.to_act === i ? '<div class="ring"></div>' : ""}</div><div class="plate"><b>${esc(x.name)}</b><span>${x.stack ? fmt(x.stack) : (x.allin ? "Олл-ин" : "0")}</span></div>` +
+      (x.last ? `<div class="act">${esc(x.last)}</div>` : (x.sitting_out ? '<div class="act">Пауза</div>' : "")) +
+      (x.hand ? `<div class="hn">${esc(x.hand)}</div>` : "");
+    if (mini) { const m = el.querySelector(".mini"); x.cards.forEach(c => m.appendChild(cardEl(c, s.stage === "showdown" && c !== "??" ? "flip" : ""))); }
+    A.appendChild(el);
+    if (x.bet > 0) {
+      const bx = px + (50 - px) * 0.42, by = py + (47 - py) * 0.42;
+      const b = document.createElement("div"); b.className = "bet"; b.style.left = bx + "%"; b.style.top = by + "%";
+      b.innerHTML = `<i></i>${fmt(x.bet)}`; A.appendChild(b);
+    }
+    if (s.button === i && s.stage !== "waiting") {
+      const dx = px + (50 - px) * 0.25 + (px < 50 ? 6 : -6), dy = py + (47 - py) * 0.25 - 3;
+      const d = document.createElement("div"); d.className = "dealer"; d.textContent = "D"; d.style.left = dx + "%"; d.style.top = dy + "%"; A.appendChild(d);
+    }
+  });
+  // deal animation on a new hand
+  const newHand = s.hand_no && (!p || p.hand_no !== s.hand_no) && s.stage === "preflop";
+  if (newHand) dealAnim(s);
+  // my area
+  const H = $("hole"); H.innerHTML = "";
+  const mine = s.me != null ? s.seats[s.me] : null;
+  if (mine) {
+    const ms = document.createElement("div"); ms.className = "mystack"; ms.innerHTML = `Стек<b>${fmt(mine.stack)}</b>`; H.appendChild(ms);
+    if (mine.cards.length) mine.cards.forEach((c, k) => { const e = cardEl(c, "big" + (newHand ? " flip" : "") + (s.stage === "showdown" && winCards.size ? (winCards.has(c) ? " win" : "") : "") + (mine.folded ? " dim" : "")); if (newHand) e.style.animationDelay = (0.5 + k * 0.15) + "s"; H.appendChild(e); });
+    if (mine.hand || (mine.cards.length && s.board.length >= 3 && !mine.folded)) { const hn = document.createElement("div"); hn.className = "hname"; hn.textContent = mine.hand || evalName(mine.cards.concat(s.board)); H.appendChild(hn); }
+  }
+  renderActions();
+  // showdown banner
+  A.querySelectorAll(".banner").forEach(e => e.remove());
+  if (s.stage === "showdown" && s.results && s.results.length) {
+    const b = document.createElement("div"); b.className = "banner";
+    b.innerHTML = s.results.map(r => `<b>${esc(r.name)}</b> +${fmt(r.amount)}${r.hand ? " · " + esc(r.hand) : ""}`).join("<br>");
+    A.appendChild(b);
+    if (!p || p.stage !== "showdown") haptic();
+  }
+  // menu items
+  $("tMenu").querySelector('[data-m="close"]').classList.add("hidden");
+}
+function dealAnim(s){
+  const A = $("arena"), W = A.clientWidth, H = A.clientHeight;
+  const order = [];
+  s.seats.forEach((x, i) => { if (x && x.in_hand) order.push(i); });
+  let k = 0;
+  for (let round = 0; round < 2; round++) for (const i of order) {
+    const [px, py] = posOf(i, s);
+    const f = document.createElement("div"); f.className = "fly"; f.style.left = "50%"; f.style.top = "47%";
+    A.appendChild(f);
+    const delay = 60 + k * 90; k++;
+    setTimeout(() => { f.style.left = px + "%"; f.style.top = (i === s.me ? 112 : py - 8) + "%"; }, delay);
+    setTimeout(() => { f.style.opacity = "0"; }, delay + 380);
+    setTimeout(() => f.remove(), delay + 650);
+  }
+}
+function renderActions(){
+  const s = st, can = s.can, mine = s.me != null ? s.seats[s.me] : null;
+  const acts = $("actions"), stEl = $("status");
+  if (can) {
+    acts.classList.remove("hidden");
+    $("aFold").disabled = false;
+    $("aCall").textContent = can.check ? "Чек" : (can.call >= mine.stack ? "Олл-ин " + fmt(can.call) : "Колл " + fmt(can.call));
+    $("aRaise").disabled = !can.raise;
+    $("aRaise").textContent = can.raise ? (s.current_bet ? "Рейз" : "Бет") : "Рейз";
+    stEl.textContent = "";
+    stEl.classList.add("hidden");
+    if (!can.raise) { raiseOpen = false; }
+    $("raisePanel").classList.toggle("hidden", !raiseOpen);
+    if (raiseOpen) syncRaise(false);
+  } else {
+    raiseOpen = false; $("raisePanel").classList.add("hidden");
+    acts.classList.add("hidden"); stEl.classList.remove("hidden");
+    let msg = "";
+    if (!mine) msg = s.seats.some(x => !x) ? "Вы смотрите. Нажмите «Сесть» на свободном месте (бай-ин " + fmt(s.buyin) + ")." : "Мест нет, вы смотрите игру.";
+    else if (mine.sitting_out) msg = "Вы на паузе. Меню ⋯ → «Вернуться в игру».";
+    else if (mine.stack === 0 && !s.stage.match(/preflop|flop|turn|river/)) msg = "Фишки закончились — меню ⋯ → «Ребай».";
+    else if (s.stage === "waiting") msg = "Ждём второго игрока… Поделитесь кодом стола " + s.code + " ↗";
+    else if (s.stage === "showdown") msg = "Следующая раздача через пару секунд…";
+    else if (s.to_act != null && s.seats[s.to_act]) msg = "Ходит " + s.seats[s.to_act].name + "…";
+    stEl.textContent = msg;
+  }
+}
+function potAfterCall(){ const s = st, mine = s.seats[s.me]; return s.pot + (s.can ? s.can.call : 0); }
+function syncRaise(reset){
+  const can = st.can, r = $("raiseRange"), mine = st.seats[st.me];
+  r.min = can.raise.min; r.max = can.raise.max; r.step = Math.max(1, Math.floor(st.sb));
+  if (reset || +r.value < can.raise.min || +r.value > can.raise.max) r.value = can.raise.min;
+  const v = +r.value;
+  $("raiseVal").textContent = (v >= can.raise.max ? "Олл-ин " : "до ") + fmt(v);
+  $("raiseOk").textContent = v >= can.raise.max ? "Олл-ин" : (st.current_bet ? "Рейз до " : "Бет ") + fmt(v);
+}
+$("raiseRange").oninput = () => syncRaise(false);
+document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => {
+  const can = st.can, k = b.dataset.r, mine = st.seats[st.me]; let v;
+  const potAfter = potAfterCall();
+  if (k === "min") v = can.raise.min; else if (k === "max") v = can.raise.max;
+  else v = st.current_bet + Math.round((k === "half" ? 0.5 : 1) * potAfter);
+  $("raiseRange").value = Math.max(can.raise.min, Math.min(can.raise.max, v)); syncRaise(false);
+});
+$("aFold").onclick = () => { if (st.can && st.can.check && !confirm("Можно сыграть чек бесплатно. Всё равно сбросить?")) return; send({t:"act", action:"fold"}); haptic(); };
+$("aCall").onclick = () => { const c = st.can; if (!c) return; send({t:"act", action: c.check ? "check" : "call"}); haptic(); };
+$("aRaise").onclick = () => { if (!st.can || !st.can.raise) return; raiseOpen = true; $("raisePanel").classList.remove("hidden"); syncRaise(true); };
+$("raiseCancel").onclick = () => { raiseOpen = false; $("raisePanel").classList.add("hidden"); };
+$("raiseOk").onclick = () => { const v = +$("raiseRange").value; raiseOpen = false; $("raisePanel").classList.add("hidden"); send(v >= st.can.raise.max ? {t:"act", action:"allin"} : {t:"act", action:"raise", amount:v}); haptic(); };
+$("tBack").onclick = () => { st = null; send({t:"lobby"}); show("loading"); };
+$("tMenuBtn").onclick = e => { e.stopPropagation(); $("tMenu").classList.toggle("hidden"); };
+document.addEventListener("click", () => $("tMenu").classList.add("hidden"));
+$("tMenu").querySelectorAll("button").forEach(b => b.onclick = () => {
+  const m = b.dataset.m; $("tMenu").classList.add("hidden");
+  if (m === "leave" && st && st.me != null && st.stage.match(/preflop|flop|turn|river/) && st.seats[st.me].in_hand && !st.seats[st.me].folded && !confirm("Раздача идёт — ваши карты будут сброшены. Встать?")) return;
+  send({t:m, code: st && st.code});
+});
+$("tShare").onclick = () => {
+  const link = "https://t.me/Auto_Help_app?start=pkt_" + st.code;
+  const u = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Садись за мой покерный стол «" + st.name + "» 🃏 Код: " + st.code);
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else { navigator.clipboard && navigator.clipboard.writeText(st.code); toast("Код стола: " + st.code); }
+};
+// turn timer ring
+function tick(){
+  if (view === "table" && st && st.to_act != null && localDeadline) {
+    const left = Math.max(0, localDeadline - Date.now()), total = (st.turn_seconds || 30) * 1000;
+    const ring = document.querySelector(".seat.turn .ring");
+    if (ring) ring.style.setProperty("--p", (100 * left / total).toFixed(1) + "%");
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// hand name preview (client-side, own cards + board only)
+function evalName(cards){
+  const R = "23456789TJQKA";
+  let best = -1, name = "";
+  const names = ["Старшая карта","Пара","Две пары","Сет","Стрит","Флеш","Фулл-хаус","Каре","Стрит-флеш"];
+  const combos = (arr, k) => { const out = []; const rec = (st0, acc) => { if (acc.length === k) { out.push(acc.slice()); return; } for (let i = st0; i < arr.length; i++) { acc.push(arr[i]); rec(i + 1, acc); acc.pop(); } }; rec(0, []); return out; };
+  for (const h of (cards.length > 5 ? combos(cards, 5) : [cards])) {
+    if (h.length < 5) break;
+    const v = h.map(c => R.indexOf(c[0]) + 2).sort((a,b) => b-a);
+    const fl = new Set(h.map(c => c[1])).size === 1;
+    const u = [...new Set(v)];
+    let str = u.length === 5 && (u[0] - u[4] === 4 || u.join() === "14,5,4,3,2");
+    const cnt = {}; v.forEach(x => cnt[x] = (cnt[x]||0) + 1);
+    const g = Object.values(cnt).sort((a,b) => b-a);
+    let cat = 0;
+    if (str && fl) cat = 8; else if (g[0] === 4) cat = 7; else if (g[0] === 3 && g[1] === 2) cat = 6; else if (fl) cat = 5; else if (str) cat = 4; else if (g[0] === 3) cat = 3; else if (g[0] === 2 && g[1] === 2) cat = 2; else if (g[0] === 2) cat = 1;
+    if (cat > best) { best = cat; name = names[cat]; }
+  }
+  return name;
+}
+
+connect();
+})();
+</script>
+</body>
+</html>
