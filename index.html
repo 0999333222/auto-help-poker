@@ -7,7 +7,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 @font-face{font-family:Exo2;src:url(fonts/exo2-italic-800.ttf) format("truetype");font-weight:800;font-style:italic;font-display:swap}
-:root{--bg:#0b1410;--card:#13211b;--line:#24382e;--txt:#eef5f0;--mut:#8fa89a;--gold:#f5c542;--red:#e5484d;--green:#1f8f55;--felt1:#1d6b45;--felt2:#0f3f28}
+:root{--bg:#0b1410;--card:#13211b;--line:#24382e;--txt:#eef5f0;--mut:#8fa89a;--gold:#f5c542;--red:#e5484d;--green:#1f8f55;--felt1:#141416;--felt2:#070708;--neon:#7ad4ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overscroll-behavior:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
@@ -53,26 +53,51 @@ input,select{font:inherit}
 .foot{color:var(--mut);font-size:12px;text-align:center;margin-top:16px}
 .empty{color:var(--mut);font-size:13px;padding:6px 0}
 /* ---------- table ---------- */
-#table{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 40%,#173326 0%,#08110c 70%)}
+#table{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 38%,#1a1a1e 0%,#050506 72%)}
 .topbar{display:flex;align-items:center;gap:8px;padding:10px 12px 4px;flex:0 0 auto}
 .topbar .ttl{flex:1;min-width:0}
 .topbar .ttl b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar .ttl span{font-size:12px;color:var(--mut)}
 .ib{width:38px;height:38px;border-radius:12px;background:#ffffff12;display:grid;place-items:center;font-size:18px;flex:0 0 auto}
 .arena{position:relative;flex:1 1 auto;min-height:0;margin:0 6px}
-.felt{position:absolute;left:13%;right:13%;top:10%;bottom:9%;border-radius:999px;background:radial-gradient(ellipse at 50% 45%,var(--felt1) 0%,var(--felt2) 75%);box-shadow:0 0 0 10px #3b2414,0 0 0 13px #5a3a22,0 18px 40px #000a,inset 0 0 40px #0008}
-.felt:after{content:"";position:absolute;inset:14px;border-radius:999px;border:2px solid #ffffff14}
-.felt .logo{position:absolute;left:50%;top:69%;transform:translate(-50%,-50%);font-family:Exo2,sans-serif;font-style:italic;font-weight:800;color:#ffffff1a;font-size:20px;letter-spacing:1px;white-space:nowrap}
-.center{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:76%}
+.rail{position:absolute;left:8%;right:8%;top:6%;bottom:5%;border-radius:999px;padding:17px 16px;background:
+    linear-gradient(165deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,.015) 26%,rgba(0,0,0,.28) 72%,rgba(0,0,0,.5) 100%),
+    url(leather.png) repeat;
+    background-size:auto,90px 90px;
+    box-shadow:
+      0 0 5px 1px #c8eeff,
+      0 0 14px 4px rgba(122,212,255,.75),
+      0 0 32px 10px rgba(60,170,255,.4),
+      0 0 56px 16px rgba(40,130,255,.18),
+      inset 0 0 8px 2px rgba(170,230,255,.45),
+      0 18px 36px #000c}
+.rail:before{content:"";position:absolute;inset:5px;border-radius:999px;border:1.5px dashed rgba(210,190,160,.32);pointer-events:none;z-index:2}
+.rail:after{content:"";position:absolute;inset:13px;border-radius:999px;pointer-events:none;z-index:2;
+    border:1.5px dashed rgba(210,190,160,.28);
+    box-shadow:0 0 3px 1px #9fe0ff,0 0 10px 2px rgba(122,212,255,.7),inset 0 0 6px 1px rgba(160,230,255,.35)}
+.felt{position:relative;width:100%;height:100%;border-radius:999px;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 50% 42%,rgba(28,28,32,.55) 0%,rgba(0,0,0,.72) 78%),
+      url(felt.png) repeat;
+    background-size:auto,128px 128px;
+    box-shadow:inset 0 0 40px 8px #000000cc}
+.felt .logo{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:68%;max-width:300px;opacity:.16;pointer-events:none;z-index:0;filter:saturate(.9);
+    -webkit-mask-image:radial-gradient(ellipse at center,#000 52%,transparent 86%);
+    mask-image:radial-gradient(ellipse at center,#000 52%,transparent 86%)}
+.felt .logo img{width:100%;height:auto;display:block}
+.felt .glass{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;background:
+    linear-gradient(122deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.08) 12%,rgba(255,255,255,.02) 22%,rgba(255,255,255,0) 34%,rgba(255,255,255,0) 68%,rgba(210,235,255,.05) 86%,rgba(255,255,255,.03) 100%);
+    box-shadow:inset 0 0 36px 8px rgba(0,0,0,.4)}
+.center{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:76%;z-index:2}
 .board{display:flex;gap:4px;min-height:58px}
-.pot{background:#0008;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px;color:var(--gold)}
-.stage{font-size:11px;color:#ffffffa0;text-transform:uppercase;letter-spacing:1px}
+.pot{background:#000000cc;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px;color:var(--gold);position:relative;z-index:2}
+.stage{font-size:11px;color:#ffffffd0;text-transform:uppercase;letter-spacing:1px;text-shadow:0 1px 2px #000,0 0 8px #000c;position:relative;z-index:2}
 .card{width:40px;height:56px;border-radius:6px;background:#fff;color:#111;position:relative;box-shadow:0 2px 6px #0007;display:flex;flex-direction:column;justify-content:space-between;padding:3px 4px;font-weight:800;flex:0 0 auto}
 .card .r{font-size:17px;line-height:1}
 .card .s{font-size:20px;line-height:1;align-self:flex-end}
 .card.red{color:#d32f2f}
 .card.back{background:repeating-linear-gradient(45deg,#b3262c 0 4px,#8e1b20 4px 8px);border:2px solid #fff}
-.card.slot{background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff22}
+.card.slot{background:#0a0a0eb8;box-shadow:inset 0 0 0 1px #ffffff26}
 .card.big{width:62px;height:88px;border-radius:9px;padding:5px 6px}
 .card.big .r{font-size:26px}.card.big .s{font-size:32px}
 .card.win{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
@@ -198,7 +223,12 @@ input,select{font:inherit}
     <button data-m="close" class="hidden">✖️ Закрыть стол</button>
   </div>
   <div class="arena" id="arena">
-    <div class="felt"><div class="logo">AUTO-HELP</div></div>
+    <div class="rail">
+      <div class="felt">
+        <div class="logo"><img src="flag.png" alt=""></div>
+        <div class="glass"></div>
+      </div>
+    </div>
     <div class="center"><div class="stage" id="stage"></div><div class="board" id="board"></div><div class="pot" id="pot">Банк 0</div></div>
   </div>
   <div class="me-area">
