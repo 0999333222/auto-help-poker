@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>AUTO-HELP POKER</title>
 <link rel="preload" as="image" href="splash.webp">
+<script>
+(function(){
+  try {
+    var h = location.hash || "";
+    if (h.indexOf("tgWebAppData") >= 0) sessionStorage.setItem("__ah_tg_hash", h);
+    window.__ahTgHash = h || sessionStorage.getItem("__ah_tg_hash") || "";
+  } catch (e) { window.__ahTgHash = location.hash || ""; }
+})();
+</script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 @font-face{font-family:Exo2;src:url(fonts/exo2-italic-800.ttf) format("truetype");font-weight:800;font-style:italic;font-display:swap}
@@ -328,14 +337,56 @@ function toast(text, err){ const d=document.createElement("div"); d.className="t
 function haptic(kind){ try{ tg && tg.HapticFeedback && (kind==="turn" ? tg.HapticFeedback.notificationOccurred("warning") : tg.HapticFeedback.impactOccurred("light")); }catch(e){} }
 function send(o){ if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 
-function connect(){
-  const init = tg ? tg.initData : "";
-  if (!init) { $("deniedText").textContent = "Откройте покер из бота @Auto_Help_app в Telegram (кнопка «🃏 Покер»)."; show("denied"); return; }
+function readInitData(){
+  if (tg && tg.initData) return tg.initData;
+  try {
+    const p = window.Telegram && window.Telegram.WebView && window.Telegram.WebView.initParams;
+    if (p && p.tgWebAppData) return p.tgWebAppData;
+  } catch (e) {}
+  const hashes = [location.hash || "", window.__ahTgHash || ""];
+  try { hashes.push(sessionStorage.getItem("__ah_tg_hash") || ""); } catch (e) {}
+  try {
+    const stored = JSON.parse(sessionStorage.getItem("__telegram__initParams") || "null");
+    if (stored && stored.tgWebAppData) return stored.tgWebAppData;
+  } catch (e) {}
+  for (const raw of hashes) {
+    const h = String(raw || "").replace(/^#/, "");
+    if (!h) continue;
+    try {
+      const d = new URLSearchParams(h).get("tgWebAppData");
+      if (d) return d;
+    } catch (e) {}
+    const m = h.match(/(?:^|&)tgWebAppData=([^&]*)/);
+    if (m) { try { return decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { return m[1]; } }
+  }
+  return "";
+}
+function isTelegramEnv(){
+  if (window.Telegram && window.Telegram.WebApp) return true;
+  if (window.TelegramWebviewProxy) return true;
+  try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.TelegramWebviewProxy) return true; } catch (e) {}
+  if (((location.hash || "") + (window.__ahTgHash || "")).indexOf("tgWebAppData") >= 0) return true;
+  if (/Telegram/i.test(navigator.userAgent || "")) return true;
+  return false;
+}
+function connect(attempt){
+  attempt = attempt || 0;
+  const init = readInitData();
+  if (!init) {
+    if (isTelegramEnv() && attempt < 25) { setTimeout(() => connect(attempt + 1), 80); return; }
+    $("deniedText").textContent = isTelegramEnv()
+      ? "Не удалось войти. Закройте окно и нажмите «🃏 Покер» в боте ещё раз."
+      : "Откройте покер из бота @Auto_Help_app в Telegram (кнопка «🃏 Покер»).";
+    show("denied");
+    return;
+  }
+  if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
   ws = new WebSocket(WS_URL);
   ws.onopen = () => { retry = 0; send({t:"auth", init, table: wantTable}); };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(_) { return; } onMsg(m); };
   ws.onclose = () => { authed = false; if (view === "denied") return; $("conn").classList.remove("hidden"); retry++; setTimeout(connect, Math.min(8000, 800 * retry)); };
 }
+window.addEventListener("hashchange", () => { if (!authed && readInitData()) connect(); });
 
 function onMsg(m){
   switch (m.t) {
