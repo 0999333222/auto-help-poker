@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>AUTO-HELP POKER</title>
 <link rel="preload" as="image" href="splash.webp">
+<link rel="preload" as="image" href="room_vip.webp">
 <script>
 (function(){
   try {
@@ -33,7 +34,7 @@ input,select{font:inherit}
 .box h3{margin:0 0 10px;font-size:15px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
 .wallet{display:flex;justify-content:space-between;align-items:center}
 .wallet .big{font-size:28px;font-weight:800;color:var(--gold)}
-.chip-ic{display:inline-block;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#f5c542 35%,#b8860b 36% 45%,#f5c542 46%);vertical-align:-3px;margin-right:6px;box-shadow:0 0 0 2px #fff3 inset}
+.chip-ic{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
 .stats{display:flex;gap:14px;margin-top:8px;color:var(--mut);font-size:13px}
 .btn{background:#22352b;border-radius:12px;padding:11px 14px;font-weight:600}
 .btn.pri{background:linear-gradient(180deg,#2bb673,#1b8a52);color:#fff}
@@ -63,29 +64,52 @@ input,select{font:inherit}
 .foot{color:var(--mut);font-size:12px;text-align:center;margin-top:16px}
 .empty{color:var(--mut);font-size:13px;padding:6px 0}
 /* ---------- table ---------- */
-#table{position:fixed;inset:0;display:flex;flex-direction:column;background:#000}
+#table{position:fixed;inset:0;display:flex;flex-direction:column;background:#120a08 url(room_vip.webp) center center / cover no-repeat}
+#table:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 50% 46%,rgba(255,190,110,.10),transparent 70%),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.45) 100%)}
 .topbar{display:flex;align-items:center;gap:8px;padding:10px 12px 4px;flex:0 0 auto}
 .topbar .ttl{flex:1;min-width:0}
 .topbar .ttl b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar .ttl span{font-size:12px;color:var(--mut)}
 .ib{width:38px;height:38px;border-radius:12px;background:#ffffff12;display:grid;place-items:center;font-size:18px;flex:0 0 auto}
-.arena{position:relative;flex:1 1 auto;min-height:0;margin:0 6px}
-.rail{position:absolute;left:8%;right:8%;top:6%;bottom:5%;border-radius:999px;padding:17px 16px;background:
-    linear-gradient(165deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,.015) 26%,rgba(0,0,0,.28) 72%,rgba(0,0,0,.5) 100%),
-    url(leather.png) repeat;
-    background-size:auto,90px 90px;
+.arena{position:relative;flex:1 1 auto;min-height:0;margin:0 6px;perspective:520px;perspective-origin:50% 30%}
+/* perspective view: camera at the player's seat, slightly above the table, looking along it */
+.rail{left:-14%!important;right:-14%!important;top:30%!important;bottom:auto!important;height:46%!important;transform:rotateX(58deg);transform-origin:50% 0%}
+.rail-shadow{position:absolute;left:4%;right:4%;bottom:-1%;height:9%;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(14px);pointer-events:none}
+.board .card{box-shadow:0 3px 0 #cfc8bd,0 5px 8px #0008}
+.board{transform:perspective(520px) rotateX(22deg)}
+
+.rail{position:absolute;left:7%;right:7%;top:5.5%;bottom:4.5%;border-radius:999px;padding:19px 18px;background:
+    linear-gradient(160deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.02) 22%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.55) 100%),
+    url(leather_black.png) repeat;
+    background-size:auto,110px 110px;
     box-shadow:
-      0 0 5px 1px #c8eeff,
-      0 0 14px 4px rgba(122,212,255,.75),
-      0 0 32px 10px rgba(60,170,255,.4),
-      0 0 56px 16px rgba(40,130,255,.18),
-      inset 0 0 8px 2px rgba(170,230,255,.45),
-      0 18px 36px #000c}
-.rail:before{content:"";position:absolute;inset:5px;border-radius:999px;border:1.5px dashed rgba(210,190,160,.32);pointer-events:none;z-index:2}
-.rail:after{content:"";position:absolute;inset:13px;border-radius:999px;pointer-events:none;z-index:2;
-    border:1.5px dashed rgba(210,190,160,.28);
-    box-shadow:0 0 3px 1px #9fe0ff,0 0 10px 2px rgba(122,212,255,.7),inset 0 0 6px 1px rgba(160,230,255,.35)}
-.felt{position:relative;width:100%;height:100%;border-radius:999px;overflow:hidden;background:#000}
+      inset 0 2px 2px rgba(255,255,255,.16),
+      inset 0 -3px 6px rgba(0,0,0,.75),
+      inset 3px 0 5px rgba(0,0,0,.45),
+      inset -3px 0 5px rgba(0,0,0,.45),
+      0 3px 0 #050505,
+      0 9px 0 #020202,
+      0 22px 30px rgba(0,0,0,.75),
+      0 40px 60px rgba(0,0,0,.5)}
+.rail:before{content:"";position:absolute;inset:7px;border-radius:999px;border:1px dashed rgba(200,190,175,.20);pointer-events:none;z-index:2}
+.rail:after{content:"";position:absolute;inset:15px 14px;border-radius:999px;pointer-events:none;z-index:2;
+    border:1px solid rgba(0,0,0,.85);
+    box-shadow:inset 0 3px 8px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.10)}
+/* round metal cup holders set into the padded rail */
+.cup{position:absolute;width:21px;height:21px;border-radius:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;
+    background:radial-gradient(circle at 50% 40%,#020203 0 50%,#141416 52% 58%,#6e7076 60% 66%,#f1f2f4 68% 74%,#a7a9ae 76% 82%,#4a4c51 84% 91%,#111113 93%);
+    box-shadow:0 1px 2px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.6),inset 0 3px 4px rgba(0,0,0,.95),inset 0 -1px 1px rgba(255,255,255,.18)}
+.felt{position:relative;width:100%;height:100%;border-radius:999px;overflow:hidden;background:#137a52 url(felt_green.png) center / 180px 180px repeat;
+    box-shadow:inset 0 0 40px rgba(0,40,20,.45),inset 0 0 90px rgba(0,30,15,.35)}
+.felt:before{content:"";position:absolute;inset:0;border-radius:999px;pointer-events:none;
+    background:radial-gradient(ellipse 75% 55% at 50% 42%,rgba(255,255,255,.10),transparent 70%)}
+/* dealer chip tray */
+.tray{position:absolute;left:50%;top:16.5%;transform:translateX(-50%);width:36%;height:7%;border-radius:5px;pointer-events:none;
+    background:
+      repeating-linear-gradient(90deg,transparent 0 12.5%,rgba(255,255,255,.07) 12.5% calc(12.5% + 1px),rgba(0,0,0,.55) calc(12.5% + 1px) calc(12.5% + 2px)),
+      linear-gradient(180deg,#1b1b1e,#0b0b0d 60%,#151517);
+    border:2px solid #26262a;
+    box-shadow:inset 0 4px 8px rgba(0,0,0,.85),inset 0 -1px 0 rgba(255,255,255,.08),0 2px 3px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.6)}
 .flop-logo{width:clamp(36px,11vw,50px);height:clamp(36px,11vw,50px);flex:0 0 auto;pointer-events:none;line-height:0;margin:0}
 .flop-logo img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 0 5px rgba(255,255,255,.45))}
 .center{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:76%;z-index:2}
@@ -126,10 +150,24 @@ input,select{font:inherit}
 .seat .hn{font-size:10px;line-height:1.15;color:#4ade80;font-weight:700;margin-top:1px;text-align:center;max-width:96px;text-shadow:0 1px 2px #000}
 .empty-seat{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;border:2px dashed #ffffff33;display:grid;place-items:center;color:#ffffff80;font-size:11px;text-align:center;background:#0004;z-index:2}
 .bet{position:absolute;transform:translate(-50%,-50%);font-size:12px;font-weight:800;color:#fff;display:flex;align-items:center;gap:3px;z-index:3;transition:all .35s ease;background:#0007;border-radius:999px;padding:1px 7px 1px 2px}
-.bet i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#e5484d 35%,#fff 36% 45%,#e5484d 46%);display:inline-block}
+/* chips: casino clay chips — coloured body, contrasting edge inserts, light ring, red centre with dark suit */
+.bet i,.chip-ic{--chip:url(chip_red.svg);position:relative;display:inline-block;flex:0 0 auto;background:var(--chip) center/100% 100% no-repeat}
+.chip-ic{width:20px;height:21px}
+.bet .stk{position:relative;display:inline-block;width:34px;height:44px;margin-right:3px;flex:0 0 auto}
+.bet .stk i{position:absolute;left:0;width:34px;height:35px}
+.bet .stk i:nth-child(1){bottom:9px;filter:brightness(.78)}
+.bet .stk i:nth-child(2){bottom:4.5px;filter:brightness(.9)}
+.bet .stk i:nth-child(3){bottom:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+.bet.c-blue,.chip-ic.c-blue{--chip:url(chip_blue.svg)}
+.bet.c-teal{--chip:url(chip_teal.svg)}
+.bet.c-pink{--chip:url(chip_pink.svg)}
+.bet.c-orange{--chip:url(chip_orange.svg)}
+.bet.c-navy{--chip:url(chip_navy.svg)}
+.bet.c-red{--chip:url(chip_red.svg)}
+.bet{background:#00000080;border:1px solid rgba(255,255,255,.08);font-size:13px;padding:1px 8px 1px 2px}
 .dealer{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:#fff;color:#111;font-weight:900;font-size:12px;display:grid;place-items:center;box-shadow:0 2px 4px #0008;z-index:3;transition:all .5s ease}
 .fly{position:absolute;width:26px;height:36px;border-radius:4px;background:repeating-linear-gradient(45deg,#b3262c 0 4px,#8e1b20 4px 8px);border:1px solid #fff;z-index:9;transform:translate(-50%,-50%);transition:left .4s cubic-bezier(.2,.8,.3,1),top .4s cubic-bezier(.2,.8,.3,1),opacity .2s;pointer-events:none}
-.me-area{flex:0 0 auto;padding:4px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#000a 30%);overflow:visible;position:relative}
+.me-area{flex:0 0 auto;padding:4px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(8,4,3,.72) 30%);overflow:visible;position:relative}
 .me-peek-row{position:relative;height:0;margin:0 auto;max-width:100%}
 .me-peek-row.has-cards{height:140px;margin:-36px auto 2px}
 .peek-wrap{position:relative;height:140px;perspective:560px;perspective-origin:50% 170%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;z-index:5}
@@ -138,15 +176,15 @@ input,select{font:inherit}
 .peek-wrap.dragging .peek-shadow{transition:none}
 .peek-pair{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
 .pcard{width:80px;height:112px;position:absolute;left:50%;bottom:24px;margin-left:-40px;transform-style:preserve-3d;pointer-events:auto;cursor:pointer}
-.pcard.c0{transform:translateX(-22px) rotate(-11deg)}
-.pcard.c1{transform:translateX(22px) rotate(11deg);z-index:1}
+.pcard.c0{transform:translateX(-34px) rotate(-6deg)}
+.pcard.c1{transform:translateX(34px) rotate(6deg);z-index:1}
 .p3d{width:100%;height:100%;transform-style:preserve-3d;transform-origin:50% 50%;border-radius:8px}
 .peek-face{position:absolute;inset:0;border-radius:8px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 5px 14px #0007}
 .peek-face.back{background:
   radial-gradient(circle at 50% 50%,#8e1b20 0 1.1px,transparent 1.5px) 0 0/7px 7px,
   repeating-linear-gradient(45deg,#b3262c 0 5px,#8e1b20 5px 10px);
   border:2px solid #f2f2f2}
-.peek-face.front{background:#fff;color:#161616;border:2px solid #eee;transform:rotateX(180deg);font-family:Georgia,"Times New Roman",serif}
+.peek-face.front{background:#fff;color:#161616;border:2px solid #eee;transform:rotateX(180deg);opacity:1;z-index:3;font-family:Georgia,"Times New Roman",serif}
 .peek-face.front.red{color:#d32f2f}
 .peek-face.front:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.14) 0%,rgba(0,0,0,0) 38%,rgba(255,255,255,.16) 100%);opacity:0;transition:opacity .25s}
 .peek-wrap.peeking .peek-face.front:after{opacity:1}
@@ -156,15 +194,34 @@ input,select{font:inherit}
 .ppip{position:absolute;inset:0;display:grid;place-items:center;font-size:50px;line-height:1}
 .peek-hint{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:11px;color:#ffffff75;text-shadow:0 1px 4px #000;pointer-events:none;opacity:0;transition:opacity .4s}
 .me-peek-row.has-cards .peek-hint.show{opacity:1}
-.peek-wrap.folded{opacity:.55}
+/* folded cards are darkened but stay opaque, so the seat plate behind never shows through */
+.peek-wrap.folded .pcard{filter:brightness(.5) saturate(.8)}
+.peek-wrap.folded .peek-face.front,.peek-wrap.folded .peek-face.back{background-color:#fff}
+.peek-wrap.folded .peek-face.back{background-color:#8e1b20}
 .peek-wrap.win .peek-face.front{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold),0 5px 14px #0007}
 .hole{position:absolute;inset:0;pointer-events:none;z-index:6}
 .me-peek-row .hole .hname{position:absolute;right:0;top:52%;transform:translateY(-50%);font-size:12px;color:#4ade80;font-weight:700;max-width:28%;text-align:right;text-shadow:0 1px 3px #000}
 .me-peek-row .hole .mystack{position:absolute;left:0;top:52%;transform:translateY(-50%);font-size:12px;color:var(--mut)}
 .me-peek-row .hole .mystack b{display:block;color:var(--gold);font-size:16px}
+/* corner peel: cards lie face down, a corner lifts and curls so the face shows on the underside */
+.pcard.c0{--cs:-1}
+.pcard.c1{--cs:1}
+.peel-under,.peel-shade,.flap,.flap-edge{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.peel-under{position:absolute;inset:0;border-radius:8px;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at calc(50% + var(--cs) * 50%) 100%,#050303,#140b0a 60%,#1d1210);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
+.peel-shade{position:absolute;inset:0;border-radius:8px;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 70% 60% at calc(50% + var(--cs) * 46%) 104%,rgba(0,0,0,.62),rgba(0,0,0,.18) 45%,transparent 70%)}
+.flap{position:absolute;inset:0;pointer-events:none;opacity:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.flap .ff{position:absolute;inset:0;border-radius:8px;overflow:hidden;background:linear-gradient(150deg,#ffffff,#f1ece4 60%,#e2dbd0);color:#161616;font-family:Georgia,"Times New Roman",serif;
+  box-shadow:inset 0 0 0 1.5px #e6e0d6}
+.flap .ff.red{color:#d32f2f}
+.flap .ff:after{content:"";position:absolute;inset:0;background:linear-gradient(calc(180deg + var(--cs) * 35deg),rgba(255,255,255,.55),rgba(255,255,255,0) 35%,rgba(0,0,0,.16) 80%,rgba(0,0,0,.28));pointer-events:none}
+.flap-edge{position:absolute;inset:0;pointer-events:none;opacity:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(205,200,190,.95))}
+.peek-wrap.open .flap,.peek-wrap.open .flap-edge,.peek-wrap.open .peel-under,.peek-wrap.open .peel-shade{opacity:0!important}
 @keyframes peek-land{from{transform:translateX(var(--dx)) rotate(var(--rz)) translateY(-18px) scale(.86);opacity:0}to{transform:translateX(var(--dx)) rotate(var(--rz));opacity:1}}
-.me-peek-row.deal .pcard.c0{--dx:-22px;--rz:-11deg;animation:peek-land .4s cubic-bezier(.2,.8,.2,1) both}
-.me-peek-row.deal .pcard.c1{--dx:22px;--rz:11deg;animation:peek-land .4s .08s cubic-bezier(.2,.8,.2,1) both}
+.me-peek-row.deal .pcard.c0{--dx:-34px;--rz:-6deg;animation:peek-land .4s cubic-bezier(.2,.8,.2,1) both}
+.me-peek-row.deal .pcard.c1{--dx:34px;--rz:6deg;animation:peek-land .4s .08s cubic-bezier(.2,.8,.2,1) both}
 .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .actions .btn{padding:14px 6px;font-size:15px}
 .status{text-align:center;color:var(--mut);font-size:14px;padding:12px 0;min-height:48px}
@@ -175,6 +232,7 @@ input,select{font:inherit}
 .raise .seg button{flex:1}
 .banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);background:#000d;border:1px solid var(--gold);color:#fff;border-radius:14px;padding:8px 14px;font-size:14px;text-align:center;z-index:10;max-width:86%;animation:pop .3s ease-out}
 .banner b{color:var(--gold)}
+.banner .rake-line{margin-top:3px;font-size:12px;color:#ffffffb0}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.7);opacity:0}}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#000e;border:1px solid #ffffff2a;border-radius:12px;padding:9px 14px;z-index:50;font-size:14px;max-width:92%;text-align:center;animation:pop2 .25s ease-out}
 .toast.err{border-color:var(--red)}
@@ -284,8 +342,8 @@ input,select{font:inherit}
     <button data-m="close" class="hidden">✖️ Закрыть стол</button>
   </div>
   <div class="arena" id="arena">
-    <div class="rail">
-      <div class="felt"></div>
+    <div class="rail-shadow" aria-hidden="true"></div><div class="rail" id="rail">
+      <div class="felt"><div class="tray" aria-hidden="true"></div></div>
     </div>
     <div class="center"><div class="stage" id="stage"></div><div class="flop-logo" aria-hidden="true"><img src="star.webp" alt=""></div><div class="board" id="board"></div><div class="pot" id="pot">Банк 0</div></div>
   </div>
@@ -470,15 +528,51 @@ let adminLoaded = false;
 setInterval(() => { if (authed && view === "lobby" && lobby && lobby.is_admin && !adminLoaded) { adminLoaded = true; send({t:"admin", op:"list"}); } }, 700);
 
 // ---------------- table ----------------
+// seat anchors in rail coordinates (percent of the untransformed rail box); projected onto the tilted table
 const LAYOUT = {
-  2: [[50,88],[50,14]],
-  3: [[50,88],[14,30],[86,30]],
-  4: [[50,88],[12,50],[50,14],[88,50]],
-  5: [[50,88],[11,62],[22,17],[78,17],[89,62]],
-  6: [[50,88],[11,66],[11,31],[50,14],[89,31],[89,66]],
+  2: [[50,97],[50,3]],
+  3: [[50,97],[3,36],[97,36]],
+  4: [[50,97],[2,56],[50,3],[98,56]],
+  5: [[50,97],[3,72],[12,17],[88,17],[97,72]],
+  6: [[50,97],[3,74],[7,33],[50,3],[93,33],[97,74]],
 };
+const projCache = new Map();
+let projRailKey = "";
+// Project a point of the rail plane (u,v in %) to arena percentages, using the browser's own 3D transform.
+function proj(u, v){
+  const rail = $("rail"), A = $("arena");
+  const key = [rail.offsetLeft, rail.offsetTop, rail.offsetWidth, rail.offsetHeight, A.clientWidth, A.clientHeight].join(",");
+  if (key !== projRailKey) { projCache.clear(); projRailKey = key; }
+  const ck = u.toFixed(2) + "," + v.toFixed(2);
+  if (projCache.has(ck)) return projCache.get(ck);
+  const d = document.createElement("i");
+  d.style.cssText = "position:absolute;width:0;height:0;pointer-events:none;visibility:hidden;left:" + u + "%;top:" + v + "%";
+  rail.appendChild(d);
+  const b = d.getBoundingClientRect(), a = A.getBoundingClientRect();
+  d.remove();
+  const out = [(b.left - a.left) / a.width * 100, (b.top - a.top) / a.height * 100];
+  projCache.set(ck, out);
+  return out;
+}
+function railScale(v){ const a = proj(0, v)[0], b = proj(100, v)[0]; const a0 = proj(0, 100)[0], b0 = proj(100, 100)[0]; return (b - a) / Math.max(1, b0 - a0); }
 function rel(seat, s){ const meSeat = s.me == null ? 0 : s.me; return (seat - meSeat + s.max) % s.max; }
-function posOf(seat, s){ return LAYOUT[s.max][rel(seat, s)]; }
+function chipColor(n){ return n >= 1000 ? "c-navy" : n >= 500 ? "c-orange" : n >= 250 ? "c-pink" : n >= 100 ? "c-blue" : n >= 50 ? "c-teal" : "c-red"; }
+function placeCups(){
+  const rail = $("rail"); if (!rail || rail.querySelector(".cup")) return;
+  const n = 10;
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2 - Math.PI / 2 + Math.PI / n;
+    const c = document.createElement("i"); c.className = "cup";
+    c.style.left = (50 + Math.cos(a) * 46.6) + "%";
+    c.style.top = (50 + Math.sin(a) * 48.3) + "%";
+    rail.appendChild(c);
+  }
+}
+placeCups();
+// wide low camera: the side rails run off the screen, so side seats are pulled in to the visible edge
+function sideX(ru, px){ if (ru < 25) return Math.max(px, 11); if (ru > 75) return Math.min(px, 89); return px; }
+function railOf(seat, s){ return LAYOUT[s.max][rel(seat, s)]; }
+function posOf(seat, s){ const [u, v] = railOf(seat, s); return proj(u, v); }
 function cardEl(c, cls){
   const d = document.createElement("div");
   if (!c || c === "??") { d.className = "card back " + (cls||""); return d; }
@@ -503,6 +597,7 @@ function renderTable(p){
   $("stage").textContent = STAGE_RU[s.stage] || "";
   $("pot").textContent = "Банк " + fmt(s.pot);
   $("pot").style.visibility = s.pot ? "visible" : "hidden";
+  { const C = A.querySelector(".center"); const [cx, cy] = proj(50, 47); C.style.left = cx + "%"; C.style.top = cy + "%"; }
   const winSeats = new Set((s.results||[]).map(r => r.seat));
   const winCards = new Set([].concat(...(s.results||[]).map(r => r.cards || [])));
   // board
@@ -518,7 +613,10 @@ function renderTable(p){
   // seats
   A.querySelectorAll(".seat,.empty-seat,.bet,.dealer").forEach(e => e.remove());
   s.seats.forEach((x, i) => {
-    const [px, py] = posOf(i, s);
+    const [ru, rv] = railOf(i, s);
+    let [px, py] = proj(ru, rv);
+    px = sideX(ru, px);
+    if (rv < 10) py -= 5;  // top seat sits above the dealer tray
     if (!x) {
       if (s.me == null) { const e = document.createElement("div"); e.className = "empty-seat"; e.style.left = px + "%"; e.style.top = py + "%"; e.textContent = "Сесть"; e.onclick = () => send({t:"sit", code:s.code, seat:i}); A.appendChild(e); }
       return;
@@ -536,12 +634,15 @@ function renderTable(p){
     if (mini) { const m = el.querySelector(".mini"); x.cards.forEach(c => m.appendChild(cardEl(c, s.stage === "showdown" && c !== "??" ? "flip" : ""))); }
     A.appendChild(el);
     if (x.bet > 0) {
-      const bx = px + (50 - px) * 0.42, by = py + (47 - py) * 0.42;
+      let [bx, by] = proj(ru + (50 - ru) * 0.52, rv + (50 - rv) * 0.40);
+      if (ru < 25) bx = px + 21; else if (ru > 75) bx = px - 21; else if (rv < 25) by = py + 15;
       const b = document.createElement("div"); b.className = "bet"; b.style.left = bx + "%"; b.style.top = by + "%";
-      b.innerHTML = `<i></i>${fmt(x.bet)}`; A.appendChild(b);
+      b.classList.add(chipColor(x.bet));
+      b.innerHTML = `<span class="stk"><i></i><i></i><i></i></span>${fmt(x.bet)}`; A.appendChild(b);
     }
     if (s.button === i && s.stage !== "waiting") {
-      const dx = px + (50 - px) * 0.25 + (px < 50 ? 6 : -6), dy = py + (47 - py) * 0.25 - 3;
+      const [dx0, dy0] = proj(ru + (50 - ru) * 0.24, rv + (50 - rv) * 0.24); let dx = dx0 + (ru < 50 ? 6 : -6); const dy = dy0 - 2;
+      if (ru < 25) dx = px + 13; else if (ru > 75) dx = px - 13;
       const d = document.createElement("div"); d.className = "dealer"; d.textContent = "D"; d.style.left = dx + "%"; d.style.top = dy + "%"; A.appendChild(d);
     }
   });
@@ -562,7 +663,8 @@ function renderTable(p){
   A.querySelectorAll(".banner").forEach(e => e.remove());
   if (s.stage === "showdown" && s.results && s.results.length) {
     const b = document.createElement("div"); b.className = "banner";
-    b.innerHTML = s.results.map(r => `<b>${esc(r.name)}</b> +${fmt(r.amount)}${r.hand ? " · " + esc(r.hand) : ""}`).join("<br>");
+    b.innerHTML = s.results.map(r => `<b>${esc(r.name)}</b> +${fmt(r.amount)}${r.hand ? " · " + esc(r.hand) : ""}`).join("<br>")
+      + (s.rake > 0 ? `<div class="rake-line">Дилер забрал ${fmt(s.rake)} (5%)</div>` : "");
     A.appendChild(b);
     if (!p || p.stage !== "showdown") haptic();
   }
@@ -576,7 +678,8 @@ function dealAnim(s){
   let k = 0;
   for (let round = 0; round < 2; round++) for (const i of order) {
     const [px, py] = posOf(i, s);
-    const f = document.createElement("div"); f.className = "fly"; f.style.left = "50%"; f.style.top = "47%";
+    const [fx, fy] = proj(50, 42);
+    const f = document.createElement("div"); f.className = "fly"; f.style.left = fx + "%"; f.style.top = fy + "%";
     A.appendChild(f);
     const delay = 60 + k * 90; k++;
     setTimeout(() => { f.style.left = px + "%"; f.style.top = (i === s.me ? 112 : py - 8) + "%"; }, delay);
@@ -684,39 +787,84 @@ let peekT = 0, peekTarget = 0, peekSticky = false, peekDrag = false, peekRaf = 0
 let peekStartY = 0, peekStartT = 0, peekDownAt = 0, peekKey = "", peekHintTimer = 0;
 const PEEK_HOLD = 0.5, PEEK_OPEN = 0.82, PEEK_PX = 150;
 
-function peekAngle(t){
-  t = t < 0 ? 0 : t > 1 ? 1 : t;
-  const rest = 8, hold = 122;
-  if (t <= 0.45) {
-    const u = t / 0.45, e = u * u * (3 - 2 * u);
-    return rest + (hold - rest) * e;
+function peekEase(u){ u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); }
+const PEEK_PEEL_END = 0.66;
+function peekAngle(t){ return 0; }
+const PEEK_TURN_START = 0.62;
+function maskPoly(pts){ const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="' + pts + '" fill="#fff"/></svg>'; return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'; }
+function setMask(el, pts){ const u = maskPoly(pts); el.style.webkitMaskImage = u; el.style.maskImage = u; }
+function pct(v, m){ return (v / m * 100).toFixed(2) + "%"; }
+// Corner peel geometry. cs = 1: bottom-right corner, cs = -1: bottom-left corner.
+function applyPeel(card, u){
+  const cs = card.classList.contains("c0") ? -1 : 1;
+  const W = card.offsetWidth || 80, H = card.offsetHeight || 112;
+  const back = card.querySelector(".peek-face.back"), flap = card.querySelector(".flap");
+  const edge = card.querySelector(".flap-edge"), under = card.querySelector(".peel-under"), shade = card.querySelector(".peel-shade");
+  if (!back || !flap) return;
+  if (u <= 0.002) {
+    back.style.clipPath = ""; flap.style.opacity = edge.style.opacity = under.style.opacity = shade.style.opacity = "0";
+    return;
   }
-  return hold + (180 - hold) * (t - 0.45) / 0.55;
+  const s = 3 + (Math.min(W, H) * 0.46 - 3) * u;
+  const cx = cs > 0 ? W : 0;
+  // fold line meets bottom edge at A and side edge at B; R = reflection of the corner
+  const ax = cx - cs * s, ay = H;
+  const bx = cx, by = H - s;
+  const rx = cx - cs * s, ry = H - s;
+  if (cs > 0) back.style.clipPath = "polygon(0 0,100% 0,100% " + pct(H - s, H) + "," + pct(W - s, W) + " 100%,0 100%)";
+  else back.style.clipPath = "polygon(0 0,100% 0,100% 100%," + pct(s, W) + " 100%,0 " + pct(H - s, H) + ")";
+  const P = (x, y) => pct(x, W) + " " + pct(y, H);
+  setMask(flap, (ax / W * 100).toFixed(2) + "," + (ay / H * 100).toFixed(2) + " " + (bx / W * 100).toFixed(2) + "," + (by / H * 100).toFixed(2) + " " + (rx / W * 100).toFixed(2) + "," + (ry / H * 100).toFixed(2));
+  const ff = flap.firstElementChild;
+  ff.style.transformOrigin = "0 0";
+  if (cs > 0) { const C = W + H - s; ff.style.transform = "matrix(0,-1,-1,0," + C + "," + C + ")"; }
+  else { const K = H - s; ff.style.transform = "matrix(0,1,1,0," + (-K) + "," + K + ")"; }
+  // thin paper edge along the fold
+  const e = 2.2, k = e / (s * Math.SQRT2) ;
+  const ox = cs * e / Math.SQRT2, oy = -e / Math.SQRT2;
+  setMask(edge, [[ax, ay], [bx, by], [bx + ox, by + oy], [ax + ox, ay + oy]].map(p => (p[0] / W * 100).toFixed(2) + "," + (p[1] / H * 100).toFixed(2)).join(" "));
+  const vis = String(Math.min(1, u * 6));
+  flap.style.opacity = edge.style.opacity = under.style.opacity = vis;
+  shade.style.opacity = String(Math.min(1, u * 2.2) * 0.95);
 }
 function applyPeek(t){
   peekT = t = t < 0 ? 0 : t > 1 ? 1 : t;
   const wrap = $("peekWrap"); if (!wrap) return;
-  const ang = peekAngle(t);
-  const z = Math.sin(t * Math.PI) * 22;
-  const y = 4 * t;
-  const sc = 1 + 0.04 * t;
-  wrap.querySelectorAll(".p3d").forEach(el => {
-    el.style.transform = "translateY(" + y + "px) rotateX(" + ang.toFixed(2) + "deg) translateZ(" + z.toFixed(2) + "px) scale(" + sc.toFixed(3) + ")";
+  // phase 1: corner peel (glance), face visible only on the opaque folded flap;
+  // phase 2: the peel settles and both cards turn over in 3D around a horizontal axis,
+  // the face is on the back side (opaque, backface hidden), so nothing is ever see-through.
+  const u = t <= PEEK_PEEL_END ? peekEase(t / PEEK_PEEL_END) : 1;
+  const f = t <= PEEK_TURN_START ? 0 : peekEase((t - PEEK_TURN_START) / (1 - PEEK_TURN_START));
+  const lift = Math.sin(Math.min(1, t / PEEK_PEEL_END) * Math.PI / 2) * (1 - f);
+  wrap.querySelectorAll(".pcard").forEach(card => {
+    const el = card.querySelector(".p3d");
+    const tilt = card.classList.contains("c0") ? -1 : 1;
+    const y = -6 * lift - 26 * Math.sin(f * Math.PI) - 4 * f;
+    const z = 30 * Math.sin(f * Math.PI);
+    const sc = 1 + 0.03 * lift + 0.06 * f;
+    const ang = 180 * f;
+    el.style.transform = "translateY(" + y.toFixed(2) + "px) translateZ(" + z.toFixed(2) + "px) rotateX(" + ang.toFixed(2) + "deg) rotateZ(" + (tilt * 1.2 * lift).toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")";
+    applyPeel(card, u * (1 - f));
+    const front = card.querySelector(".peek-face.front");
+    if (front) front.style.opacity = "1";
   });
   const sh = $("peekShadow");
-  if (sh) { sh.style.opacity = String(0.42 - t * 0.2); sh.style.transform = "scale(" + (1 + t * 0.45) + ",1) translateY(" + (t * 8) + "px)"; }
-  wrap.classList.toggle("peeking", t > 0.1 && t < 0.88);
-  wrap.classList.toggle("open", t > 0.88);
+  if (sh) { sh.style.opacity = String(0.42 - lift * 0.1 - 0.12 * Math.sin(f * Math.PI) + f * 0.02); sh.style.transform = "scale(" + (1 + lift * 0.15 + f * 0.25).toFixed(3) + "," + (1 - lift * 0.12 + f * 0.1).toFixed(3) + ") translateY(" + (lift * 4 + f * 10).toFixed(1) + "px)"; }
+  wrap.classList.toggle("peeking", t > 0.06 && f < 1);
+  wrap.classList.toggle("open", f >= 0.999);
   const hint = $("peekHint");
   if (hint && t > 0.08) hint.classList.remove("show");
 }
-function peekTick(){
+let peekLast = 0;
+function peekTick(now){
   peekRaf = 0;
   if (peekDrag) return;
+  const dt = Math.min(0.05, Math.max(0.001, ((now || 0) - (peekLast || now || 0)) / 1000 || 0.016));
+  peekLast = now || 0;
   const d = peekTarget - peekT;
-  if (Math.abs(d) > 0.002) {
-    peekT += d * 0.24;
-    applyPeek(peekT);
+  if (Math.abs(d) > 0.0015) {
+    const k = 1 - Math.exp(-dt * 11);
+    applyPeek(peekT + d * k);
     peekRaf = requestAnimationFrame(peekTick);
   } else {
     applyPeek(peekTarget);
@@ -725,12 +873,13 @@ function peekTick(){
 function setPeekTarget(t, immediate){
   peekTarget = t < 0 ? 0 : t > 1 ? 1 : t;
   if (immediate) { if (peekRaf) cancelAnimationFrame(peekRaf); peekRaf = 0; applyPeek(peekTarget); return; }
-  if (!peekRaf) peekRaf = requestAnimationFrame(peekTick);
+  if (!peekRaf) { peekLast = 0; peekRaf = requestAnimationFrame(peekTick); }
 }
 function peekFaceHTML(c){
   const r = c[0] === "T" ? "10" : c[0], su = c[1];
   const red = (su === "h" || su === "d") ? " red" : "";
-  return '<div class="peek-face back"></div><div class="peek-face front' + red + '"><div class="pidx"><span class="r">' + r + '</span><span class="s">' + SUIT[su] + '</span></div><div class="ppip">' + SUIT[su] + '</div><div class="pidx inv"><span class="r">' + r + '</span><span class="s">' + SUIT[su] + '</span></div></div>';
+  return '<div class="peel-shade"></div><div class="peel-under"></div><div class="peek-face back"></div><div class="peek-face front' + red + '"><div class="pidx"><span class="r">' + r + '</span><span class="s">' + SUIT[su] + '</span></div><div class="ppip">' + SUIT[su] + '</div><div class="pidx inv"><span class="r">' + r + '</span><span class="s">' + SUIT[su] + '</span></div></div>' +
+    '<div class="flap"><div class="ff' + red + '"><div class="pidx"><span class="r">' + r + '</span><span class="s">' + SUIT[su] + '</span></div><div class="ppip">' + SUIT[su] + '</div><div class="pidx inv"><span class="r">' + r + '</span><span class="s">' + SUIT[su] + '</span></div></div></div><div class="flap-edge"></div>';
 }
 function syncPeek(s, prev, newHand, winCards){
   const wrap = $("peekWrap"), row = $("peekRow"), pair = $("peekPair");
