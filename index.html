@@ -340,6 +340,8 @@ input,select{font:inherit}
     <button data-m="rebuy">💰 Ребай</button>
     <button data-m="leave">🚪 Встать из-за стола</button>
     <button data-m="close" class="hidden">✖️ Закрыть стол</button>
+    <button data-m="bot_add" class="hidden">🤖 Посадить тест-бота</button>
+    <button data-m="bot_remove" class="hidden">🤖 Убрать тест-бота</button>
   </div>
   <div class="arena" id="arena">
     <div class="rail-shadow" aria-hidden="true"></div><div class="rail" id="rail">
@@ -670,6 +672,11 @@ function renderTable(p){
   }
   // menu items
   $("tMenu").querySelector('[data-m="close"]').classList.add("hidden");
+  // virtual test opponent: owner only
+  const canBot = !!s.can_bot;
+  const freeSeat = s.seats.some(x => !x);
+  $("tMenu").querySelector('[data-m="bot_add"]').classList.toggle("hidden", !(canBot && freeSeat));
+  $("tMenu").querySelector('[data-m="bot_remove"]').classList.toggle("hidden", !(canBot && s.bots > 0));
 }
 function dealAnim(s){
   const A = $("arena"), W = A.clientWidth, H = A.clientHeight;
